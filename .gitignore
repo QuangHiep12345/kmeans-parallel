@@ -1,68 +1,40 @@
-# Prerequisites
-*.d
+# Thư mục build (gồm cả build-tsan khi chạy ThreadSanitizer)
+build/
+build-*/
+cmake-build-*/
 
-# Compiled Object files
-*.slo
-*.lo
+# File biên dịch (Linux & Windows)
 *.o
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
+*.a
+*.so
+*.out
+*.exe
+*.dll
+*.lib
 *.pdb
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
+# Dữ liệu lớn: không commit, sinh lại bằng scripts/gen_data.sh
+data/large/
+*.bin
 
-# Fortran module files
-*.mod
-*.smod
+# Kết quả chạy thử: chỉ commit bản chạy chính thức sau khi đóng băng code
+results/scratch/
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
 
-# Executables
-*.exe
-*.out
-*.app
-
-# Build directories
-build/
-Build/
-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
+# Core dump, log tạm
+core
+core.*
 *.log
-*.bak
+
+# IDE và hệ điều hành
+.vscode/
+.idea/
 *.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
-.cache/
+.DS_Store
+Thumbs.db
