@@ -118,6 +118,12 @@ if(BUILD_DOT_BENCH)
 endif()
 
 if(BUILD_TESTING)
+    add_optional_executable(test_timer
+        SOURCES tests/test_timer.cpp
+        LIBS    kmeans_options
+        IS_TEST
+    )
+
     add_optional_executable(test_seq
         SOURCES        tests/test_seq.cpp
         REQUIRED_FILES src/kmeans_seq.cpp
