@@ -192,10 +192,6 @@ int main(int argc, char** argv) {
         result.t_io = 0.0;  // Du lieu sinh trong RAM, khong doc file.
         result.t_total = total.elapsed();
 
-#ifdef KMEANS_STUB_BUILD
-        std::cerr << "WARNING: STUB BUILD; CSV output disabled.\n";
-        return 0;
-#endif
         if (options.variant == "nosync") {
             std::cerr << "WARNING: nosync diagnostic only; CSV output disabled.\n"
                       << "iters=" << result.iters << " inertia=" << result.inertia << '\n';

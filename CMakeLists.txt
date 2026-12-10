@@ -102,17 +102,6 @@ function(add_optional_executable TARGET_NAME)
 endfunction()
 
 if(BUILD_KMEANS_APP)
-    # Target chan doan rieng, khong lien ket kmeans_core va khong ghi CSV.
-    add_executable(kmeans_stub EXCLUDE_FROM_ALL
-        src/main.cpp src/kmeans_stub.cpp src/data_gen.cpp src/io.cpp
-        src/init.cpp src/kmeans_omp.cpp)
-    target_include_directories(kmeans_stub PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-    target_link_libraries(kmeans_stub PRIVATE kmeans_options)
-    target_compile_definitions(kmeans_stub PRIVATE KMEANS_STUB_BUILD=1)
-    if(WIN32)
-        target_link_libraries(kmeans_stub PRIVATE shell32)
-    endif()
-
     add_optional_executable(kmeans
         SOURCES        src/main.cpp
         REQUIRED_FILES ${KMEANS_CORE_ALL_FILES}
@@ -132,12 +121,6 @@ if(BUILD_DOT_BENCH)
 endif()
 
 if(BUILD_TESTING)
-    add_optional_executable(test_timer
-        SOURCES tests/test_timer.cpp
-        LIBS    kmeans_options
-        IS_TEST
-    )
-
     add_optional_executable(test_seq
         SOURCES        tests/test_seq.cpp
         REQUIRED_FILES src/kmeans_seq.cpp
