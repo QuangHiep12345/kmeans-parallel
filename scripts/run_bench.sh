@@ -87,7 +87,7 @@ run bash "$script_dir/env_info.sh" --out "$batch/env.txt"
 if (( ! dry_run )); then
     printf '\nBenchmark: mode=%s; repeats=%s; seed=%s; max_iter=%s; tol=%s; chunk=%s\n' \
         "$mode" "$repeats" "$seed" "$max_iter" "$tol" "$chunk" >> "$batch/env.txt"
-    printf 'Build: cmake Release; C++17; -O3 -fopenmp -Wall -Wextra; OMP_DYNAMIC=FALSE\n' >> "$batch/env.txt"
+    printf 'Declared build settings: cmake Release; C++17; -O3 -fopenmp -Wall -Wextra; OMP_DYNAMIC=FALSE (not extracted from binary)\n' >> "$batch/env.txt"
     printf 'Dot baseline: first staged file per (n,run); repeated seq rows retained in staging only.\n' >> "$batch/env.txt"
     # Relative ASCII output paths also work with dot_bench narrow Windows argv.
     cd -- "$batch"

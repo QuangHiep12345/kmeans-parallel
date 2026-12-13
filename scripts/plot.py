@@ -32,8 +32,6 @@ def collect_staged_dot(input_dir):
     if not paths:
         return
     output = input_dir / "raw_dot.csv"
-    if output.exists():
-        return
     rows, seen, baselines = [], set(), {}
     for path in paths:
         with path.open(encoding="utf-8", newline="") as stream:
@@ -53,6 +51,15 @@ def collect_staged_dot(input_dir):
                     raise ValueError(f"Duplicate dot configuration/run: {key}")
                 seen.add(key)
                 rows.append(row)
+    if output.exists():
+        with output.open(encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            if reader.fieldnames != D_COLUMNS or list(reader) != rows:
+                raise ValueError(
+                    "raw_dot.csv differs from staged dot data; existing CSV preserved. "
+                    "Use a new batch instead of mixing measurements."
+                )
+        return
     with output.open("x", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=D_COLUMNS)
         writer.writeheader()
@@ -61,7 +68,7 @@ def collect_staged_dot(input_dir):
 
 def load_csv(path, kind):
     columns, keys = (K_COLUMNS, K_KEYS) if kind == "kmeans" else (D_COLUMNS, D_KEYS)
-    frame = pd.read_csv(path)
+    frame = pd.read_csv(path, float_precision="round_trip")
     if list(frame.columns) != columns:
         raise ValueError(f"{path}: expected exact columns/order: {','.join(columns)}")
     if frame.empty or frame.isna().any().any():
@@ -107,6 +114,7 @@ def load_csv(path, kind):
 
 def summarize(frame, kind):
     keys, metrics = (K_KEYS, K_METRICS) if kind == "kmeans" else (D_KEYS, D_METRICS)
+    time = "t_compute" if kind == "kmeans" else "time_s"
     rows = []
     for values, group in frame.groupby(keys, sort=True):
         row = dict(zip(keys, values))
@@ -121,10 +129,17 @@ def summarize(frame, kind):
                 "q25": q25, "q75": q75, "iqr": q75 - q25,
             }.items():
                 row[f"{metric}_{stat}"] = value
+        context = dict(zip(keys, values))
+        median = row[f"{time}_median"]
+        if median > 0 and row[f"{time}_iqr"] / median > 0.05:
+            warn(f"{kind}: IQR/median > 5% for {time}: {context}")
+        if row[f"{time}_min"] < 0.01:
+            warn(f"{kind}: measurement < 10 ms for {time}: {context}")
+        if kind == "dot" and row["rel_error_max"] > 1e-9:
+            warn(f"dot: rel_error > 1e-9: {context}")
         rows.append(row)
     summary = pd.DataFrame(rows)
     base_keys = K_BASE if kind == "kmeans" else ["n"]
-    time = "t_compute" if kind == "kmeans" else "time_s"
     for _, group in summary.groupby(base_keys, sort=True):
         baseline = group[group.variant == "seq"]
         if len(baseline) != 1:
@@ -139,6 +154,8 @@ def summarize(frame, kind):
             speedup = reference[f"{time}_median"] / row[f"{time}_median"]
             summary.loc[index, "speedup"] = speedup
             summary.loc[index, "efficiency"] = speedup / row.threads
+            if row.variant != "seq" and speedup > row.threads * (1 + 1e-9):
+                warn(f"{kind}: speedup > threads (check baseline and dispersion): {row[keys].to_dict()}")
         if kind == "kmeans":
             # So sanh tung run voi seq cung run-id, neu co; con lai dung median seq.
             mask = np.ones(len(frame), dtype=bool)

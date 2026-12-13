@@ -75,6 +75,7 @@ hardware() {
         "Windows version: " + (Value $os.Version)
         "Windows build: " + (Value $os.BuildNumber)
         "Windows architecture: " + (Value $os.OSArchitecture)
+        "PowerShell: " + (Value $PSVersionTable.PSVersion)
         $vm = $unknown
         if ($cs) {
             if (($cs.Manufacturer + " " + $cs.Model) -match "(?i)virtual|vmware|kvm|qemu|xen|parallels") {
@@ -90,7 +91,7 @@ hardware() {
         local field
         for field in CPU Sockets 'Physical cores' 'Logical processors' \
             'L2CacheSize (per socket)' 'L3CacheSize (per socket)' 'RAM (bytes)' \
-            Windows 'Windows version' 'Windows build' 'Windows architecture' 'Virtual machine'; do
+            Windows 'Windows version' 'Windows build' 'Windows architecture' PowerShell 'Virtual machine'; do
             printf '%s: %s\n' "$field" "$unknown"
         done
     fi
@@ -110,6 +111,11 @@ report() {
     printf '\nCompiler (g++): %s\n' "$(version g++ -dumpfullversion -dumpversion)"
     printf 'CMake: %s\n' "$(version cmake --version)"
     printf 'Python: %s\n' "$(version "${PYTHON:-python}" --version)"
+    local package
+    for package in numpy pandas matplotlib scikit-learn; do
+        printf '%s: %s\n' "$package" "$(version "${PYTHON:-python}" -c \
+            'import importlib.metadata, sys; print(importlib.metadata.version(sys.argv[1]))' "$package")"
+    done
     printf '%s\n' 'Project build flags (declared, not verified from binary): -std=c++17 -O3 -fopenmp -Wall -Wextra'
     printf '%s\n' 'Actual build flags: không xác định (record the build command in batch log)'
     printf '\n%s\n' '## OpenMP environment'
@@ -143,7 +149,7 @@ report() {
 text=$(report) || exit 1
 # noclobber also protects against another invocation creating env.txt meanwhile.
 if ! (set -o noclobber; printf '%s\n' "$text" > "$output") 2>/dev/null; then
-    printf '%s\n' 'Cannot create results/env.txt; existing file preserved.' >&2
+    printf '%s\n' 'Cannot create environment file; existing file preserved.' >&2
     exit 2
 fi
-printf '%s\n' 'Wrote results/env.txt (UTF-8).'
+printf '%s\n' 'Wrote environment metadata (UTF-8).'
