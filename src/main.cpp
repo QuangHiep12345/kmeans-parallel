@@ -41,8 +41,8 @@ void usage() {
               << "  --seed S               (default 42)\n"
               << "  --max-iter I           (default 300)\n"
               << "  --tol T                (default 1e-8; negative disables early stop)\n"
-              << "  --schedule static|dynamic (default static)\n"
-              << "  --chunk C              (default 0)\n"
+              << "  --schedule static|dynamic (default static; seq requires static)\n"
+              << "  --chunk C              (default 0; seq requires 0)\n"
               << "  --run-id R             (default 1)\n"
               << "  --out PATH             (default results/raw_kmeans.csv)\n"
               << "  --help\n"
@@ -123,6 +123,9 @@ Options parse(int argc, char** argv) {
     }
     if (options.variant == "seq" && cfg.threads != 1) {
         throw std::invalid_argument("seq requires --threads 1");
+    }
+    if (options.variant == "seq" && (cfg.sched != Schedule::STATIC || cfg.chunk != 0)) {
+        throw std::invalid_argument("seq requires --schedule static and --chunk 0");
     }
     return options;
 }
