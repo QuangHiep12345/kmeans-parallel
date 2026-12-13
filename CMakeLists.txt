@@ -121,6 +121,12 @@ if(BUILD_DOT_BENCH)
 endif()
 
 if(BUILD_TESTING)
+    add_optional_executable(sklearn_runner
+        SOURCES        tests/sklearn_runner.cpp
+        REQUIRED_FILES src/kmeans_seq.cpp src/kmeans_omp.cpp
+        LIBS           kmeans_core
+    )
+
     add_optional_executable(test_seq
         SOURCES        tests/test_seq.cpp
         REQUIRED_FILES src/kmeans_seq.cpp
