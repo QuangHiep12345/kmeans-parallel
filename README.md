@@ -152,6 +152,73 @@ Luồng chạy tổng thể: `main.cpp` đọc tham số, nạp hoặc sinh dữ
 - Python 3.9+ với `numpy`, `pandas`, `matplotlib`, `scikit-learn` (cho script vẽ biểu đồ và kiểm thử đối chiếu)
 - bash
 
+## Chạy benchmark bằng MSYS2 Bash
+
+Dùng shell MSYS2 MinGW64 với `cmake`, `ninja`, `g++`, `ctest`, `git`,
+Windows PowerShell và Python có `pandas`, `numpy`, `matplotlib` trong PATH.
+Ninja được dùng để hỗ trợ đường dẫn có khoảng trắng và tiếng Việt.
+Nếu Python MSYS2 chưa có thư viện, đặt `PYTHON` tới Python đã cài chúng:
+
+```bash
+export PYTHON='C:/path/to/python.exe'  # chỉ cần khi đổi interpreter
+bash scripts/run_bench.sh --mode quick --dry-run
+bash scripts/run_bench.sh --mode quick
+bash scripts/run_bench.sh --mode full --dry-run
+```
+
+Script chạy được từ mọi thư mục khi truyền đường dẫn đầy đủ tới script.
+Dry-run chỉ in lệnh, cấu hình và số lượt chạy; không tạo thư mục hoặc file.
+Quick build Release trong `build-bench-ninja`, chạy CTest rồi benchmark
+14 cấu hình K-means (100.000/16/16, random/kpp, seq và atomic/critical/local,
+thread 1/2, static) và 5 cấu hình dot (10 triệu phần tử, seq và reduction/atomic
+với thread 1/2). Mỗi cấu hình có 5 lần chính thức và warm-up riêng.
+Full dùng các mức 100 nghìn/1 triệu/10 triệu và sweep d/k theo conventions,
+thread 1/2/4/8, static/dynamic, random/kpp; dot dùng 1 triệu/10 triệu.
+Full có thể rất lâu: xem dry-run và chạy pilot trước.
+
+Mỗi đợt ghi vào `results/batch_<timestamp>_<mode>_<pid>/` gồm env.txt,
+run.log, raw_kmeans.csv, raw_dot.csv, staging/, warmup/ và analysis/.
+Script môi trường nhận `--out` để ghi metadata đợt riêng và luôn từ chối ghi đè.
+Seed=42 cố định; Quick max_iter=10, Full max_iter=100; tol=-1 ép đủ số vòng.
+Thứ tự round nằm ngoài cùng; mỗi baseline K-means chỉ chạy một lần mỗi
+`n,d,k,init,seed,run`. Không có nosync trong benchmark hiệu năng.
+
+dot_bench vẫn tự warm-up mỗi variant. Các lần seq lặp giữa các thread được
+giữ nguyên trong staging; `plot.py` tự động tạo raw_dot.csv với đúng
+một baseline seq cho mỗi n/run. Script không sửa CSV gốc hoặc chọn theo thời
+gian tốt nhất. Warm-up không đưa vào summary. Lỗi lệnh làm dừng ngay, báo
+lệnh/mã thoát và giữ đợt chưa hoàn thành để chẩn đoán; không trộn với đợt sau.
+
+## Tổng hợp và vẽ benchmark
+
+Phụ thuộc Python cho `scripts/plot.py`: `pandas`, `numpy`, `matplotlib`.
+Cài bằng `python -m pip install pandas numpy matplotlib`.
+
+```powershell
+python scripts/plot.py --input-dir results --output-dir results/analysis
+# Dữ liệu GIẢ để kiểm tra công thức, không dùng trong báo cáo thực nghiệm:
+python scripts/plot.py --input-dir data/sample/fake_benchmark --output-dir results/fake_plot_check
+```
+
+Thư mục đầu vào chứa `raw_kmeans.csv` và/hoặc `raw_dot.csv` theo schema cố định.
+Mỗi thư mục chỉ chứa một đợt benchmark. Cố định `max_iter`, `tol` trong đợt
+K-means và ghi các giá trị đó trong `env.txt`/log; cố định seed cho dot và ghi
+vào `env.txt` vì schema dot không có cột seed. Không ghép các đợt có điều kiện khác nhau.
+
+`summary.csv` đặt trong `--output-dir`, gồm median/min/max/q25/q75/iqr của
+từng chỉ số, số lần chạy, speedup và efficiency. K-means dùng `t_compute`,
+dot dùng `time_s` để tính tỷ lệ. Baseline K-means cùng `n,d,k,init,seed`;
+baseline dot cùng `n`. Baseline không tách theo schedule/chunk. Run trùng,
+baseline thiếu/không rõ ràng hoặc thời gian bằng 0 làm script báo lỗi.
+Sai số inertia được cảnh báo với `rtol=1e-9`, `atol=1e-12`; iters so chính xác.
+`nosync` chỉ giữ thống kê, không tính speedup hay đưa vào biểu đồ.
+
+PNG 200 dpi và PDF nằm trong `--output-dir/figures/`. Thanh sai số thời gian,
+iters và inertia là min-max quanh median; speedup/efficiency tính từ median.
+Biểu đồ dot có trục thời gian log. Các ô trống trong summary là trường không
+áp dụng cho loại benchmark đó. Dữ liệu giả có đáp án kiểm tra trong
+`data/sample/fake_benchmark/env.txt`.
+
 ## Nguồn tham khảo và giấy phép
 
 | Thư viện / mã ngoài | Nguồn | Giấy phép | Dùng ở đâu |

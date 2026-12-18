@@ -107,6 +107,9 @@ if(BUILD_KMEANS_APP)
         REQUIRED_FILES ${KMEANS_CORE_ALL_FILES}
         LIBS           kmeans_core
     )
+    if(WIN32 AND TARGET kmeans)
+        target_link_libraries(kmeans PRIVATE shell32)
+    endif()
 endif()
 
 if(BUILD_DOT_BENCH)
@@ -118,10 +121,10 @@ if(BUILD_DOT_BENCH)
 endif()
 
 if(BUILD_TESTING)
-    add_optional_executable(test_timer
-        SOURCES tests/test_timer.cpp
-        LIBS    kmeans_options
-        IS_TEST
+    add_optional_executable(sklearn_runner
+        SOURCES        tests/sklearn_runner.cpp
+        REQUIRED_FILES src/kmeans_seq.cpp src/kmeans_omp.cpp
+        LIBS           kmeans_core
     )
 
     add_optional_executable(test_seq

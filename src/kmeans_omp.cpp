@@ -3,7 +3,9 @@
 #include <omp.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
+#include <stdexcept>
 #include <vector>
 
 namespace {
@@ -173,6 +175,13 @@ double compute_inertia(const double* X, const double* C, const int* labels, int 
 }
 
 Result kmeans_omp(const double* X, const Config& cfg, const double* init_centroids) {
+    if (X == nullptr) throw std::invalid_argument("kmeans_omp: X is null");
+    if (init_centroids == nullptr) throw std::invalid_argument("kmeans_omp: init_centroids is null");
+    if (cfg.n <= 0 || cfg.d <= 0 || cfg.k <= 0)
+        throw std::invalid_argument("kmeans_omp: n, d, k must be positive");
+    if (cfg.max_iter <= 0) throw std::invalid_argument("kmeans_omp: max_iter must be positive");
+    if (!std::isfinite(cfg.tol)) throw std::invalid_argument("kmeans_omp: tol must be finite");
+
     const int n = cfg.n, d = cfg.d, k = cfg.k;
     const int threads = std::max(1, cfg.threads);
     const std::size_t kd = (std::size_t)k * d;
@@ -180,7 +189,6 @@ Result kmeans_omp(const double* X, const Config& cfg, const double* init_centroi
     Result res;
     res.centroids.assign(init_centroids, init_centroids + kd);
     res.labels.assign((std::size_t)n, 0);
-    if (n <= 0 || d <= 0 || k <= 0) return res;
 
     omp_set_schedule(cfg.sched == Schedule::DYNAMIC ? omp_sched_dynamic : omp_sched_static,
                      cfg.chunk);
