@@ -1,0 +1,4 @@
+scenario,seconds
+ideal extra scaling at p4/p8,48124.28373979154
+no extra scaling beyond p2,64997.58468556083
+2x central planning budget,129995.16937112166

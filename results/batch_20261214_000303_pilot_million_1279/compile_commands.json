@@ -1,0 +1,74 @@
+[
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\kmeans_core.dir\\src\\data_gen.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\src\\data_gen.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/src/data_gen.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/kmeans_core.dir/src/data_gen.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\kmeans_core.dir\\src\\io.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\src\\io.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/src/io.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/kmeans_core.dir/src/io.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\kmeans_core.dir\\src\\init.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\src\\init.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/src/init.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/kmeans_core.dir/src/init.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\kmeans_core.dir\\src\\kmeans_seq.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\src\\kmeans_seq.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/src/kmeans_seq.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/kmeans_core.dir/src/kmeans_seq.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\kmeans_core.dir\\src\\kmeans_omp.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\src\\kmeans_omp.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/src/kmeans_omp.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/kmeans_core.dir/src/kmeans_omp.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\dot_core.dir\\src\\dot_product.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\src\\dot_product.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/src/dot_product.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/dot_core.dir/src/dot_product.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\kmeans.dir\\src\\main.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\src\\main.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/src/main.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/kmeans.dir/src/main.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\dot_bench.dir\\src\\dot_bench.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\src\\dot_bench.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/src/dot_bench.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/dot_bench.dir/src/dot_bench.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\sklearn_runner.dir\\tests\\sklearn_runner.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\tests\\sklearn_runner.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/tests/sklearn_runner.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/sklearn_runner.dir/tests/sklearn_runner.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_seq.dir\\tests\\test_seq.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\tests\\test_seq.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/tests/test_seq.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/test_seq.dir/tests/test_seq.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_omp_vs_seq.dir\\tests\\test_omp_vs_seq.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\tests\\test_omp_vs_seq.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/tests/test_omp_vs_seq.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/test_omp_vs_seq.dir/tests/test_omp_vs_seq.cpp.obj"
+},
+{
+  "directory": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja",
+  "command": "C:\\msys64\\mingw64\\bin\\c++.exe -I\"C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/include\" -O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp -o CMakeFiles\\test_dot.dir\\tests\\test_dot.cpp.obj -c \"C:\\Users\\Cong Hau\\OneDrive\\Máy tính\\HOC\\2026.1\\prj\\kmeans-parallel\\tests\\test_dot.cpp\"",
+  "file": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/tests/test_dot.cpp",
+  "output": "C:/Users/Cong Hau/OneDrive/Máy tính/HOC/2026.1/prj/kmeans-parallel/build-bench-ninja/CMakeFiles/test_dot.dir/tests/test_dot.cpp.obj"
+}
+]
