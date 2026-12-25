@@ -96,7 +96,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Phần đã sử dụng:** Toàn bộ `.gitignore` do AI tạo.
 - **Chỉnh sửa của nhóm:** Hiệp từng thử thêm các dòng bỏ qua `docs/`, `*.docx`, `*.pptx`, `*.pdf`, sau đó bỏ đi theo rà soát để không chặn tệp khai báo và hình PDF; bản commit giữ đúng các quy tắc chuẩn cho C++/Python/dữ liệu lớn.
 - **Kiểm chứng:** Hiệp chạy `git status` kiểm tra trực tiếp trên repo; Git bỏ qua đúng `build/` và vẫn theo dõi `data/sample/`, `results/`.
-- **Commit/issue liên quan:** *"Cập nhật .gitignore và khởi tạo cấu trúc thư mục dự án"*.
+- **Commit/issue liên quan:** Cập nhật .gitignore và khởi tạo cấu trúc thư mục dự án.
 
 ### 7
 - **Thời gian:** 2026-11-18 (commit ngày 2026-11-22)
@@ -110,7 +110,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - Thêm tham số mặc định `int threads = 1` cho `init_kpp` và bỏ `#include <string>` không dùng.
   - Lược bỏ khối chú thích dài trước khi commit để header gọn gàng (chuyển các quy ước chung sang `docs/conventions.md`).
 - **Kiểm chứng:** Biên dịch sạch với `g++ -std=c++17 -Wall -Wextra` (0 cảnh báo); toàn bộ các tệp `.cpp` và `ctest` của cả nhóm biên dịch và chạy khớp theo header này.
-- **Commit/issue liên quan:** *"Thêm giao diện chung kmeans.hpp và io.hpp"*.
+- **Commit/issue liên quan:** Thêm giao diện chung kmeans.hpp và io.hpp.
 
 ### 8
 - **Thời gian:** 2026-11-18 (commit ngày 2026-11-22)
@@ -122,7 +122,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Phần đã sử dụng:** Toàn bộ 6 khai báo hàm trong `include/io.hpp`.
 - **Chỉnh sửa của nhóm:** Dùng `#include "kmeans.hpp"`, bổ sung cột `chunk` vào quy ước 18 cột CSV trong quá trình chốt thiết kế và rút gọn chú thích trước khi commit (đưa chi tiết quy ước vào `docs/conventions.md`).
 - **Kiểm chứng:** Biên dịch sạch với `g++ -std=c++17 -Wall -Wextra` (0 cảnh báo); khớp khi cài đặt `src/io.cpp`, `src/main.cpp` và chạy kiểm thử đọc/ghi.
-- **Commit/issue liên quan:** *"Thêm giao diện chung kmeans.hpp và io.hpp"*.
+- **Commit/issue liên quan:** Thêm giao diện chung kmeans.hpp và io.hpp.
 
 ### 9
 - **Thời gian:** 2026-12-02
@@ -134,7 +134,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Phần đã sử dụng:** Toàn bộ cấu trúc cấu hình trong `CMakeLists.txt`.
 - **Chỉnh sửa của nhóm:** Rút gọn các dòng tiêu đề chú thích và đối chiếu lại danh sách tệp nguồn/target với `README.md`, `include/kmeans.hpp`, `include/io.hpp`.
 - **Kiểm chứng:** Rà soát cú pháp, cờ tối ưu theo compiler và phụ thuộc target; dựng Release không cảnh báo và nhật ký `ctest` ngày 2026-12-21 đạt 3/3 bộ kiểm thử (`test_seq`, `test_omp_vs_seq`, `test_dot`).
-- **Commit/issue liên quan:** *"Thêm cấu hình build CMakeLists.txt cho C++17 và OpenMP"*.
+- **Commit/issue liên quan:** Thêm cấu hình build CMakeLists.txt cho C++17 và OpenMP.
 
 ### 10
 - **Thời gian:** 2026-12-02 (chạy kiểm thử bổ sung ngày 2026-12-05)
@@ -149,7 +149,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - *Đúng đắn:* chạy bộ kiểm thử tạm `build/tmp_test_data_gen.cpp` (2026-12-05) đạt 6/6 (`invalid_arguments`, `null_true_label`, `determinism_and_seed`, `zero_sigma`, `statistical_properties`, `edge_cases_and_bounds`); `test_omp_vs_seq` dùng trực tiếp dữ liệu do `gen_blobs` sinh.
   - *Race condition & deadlock:* hàm tuần tự hoàn toàn, không dùng đa luồng.
   - *Rò rỉ tài nguyên:* chỉ dùng `std::vector` (RAII), không cấp phát thủ công.
-- **Commit/issue liên quan:** *"Thêm hàm sinh dữ liệu Gaussian blobs trong src/data_gen.cpp"*.
+- **Commit/issue liên quan:** Thêm hàm sinh dữ liệu Gaussian blobs trong src/data_gen.cpp.
 
 ### 11
 - **Thời gian:** 2026-12-03
@@ -163,7 +163,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:**
   - *Đúng đắn:* dựng `kmeans_core` qua CMake (0 cảnh báo); biên dịch cờ chặt `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror` (0 cảnh báo); chạy kiểm thử tạm đạt 41/41 (2026-12-03) và 5/5 (2026-12-05), gồm round-trip `.bin` bit-exact, `.csv` sai số `<= 1e-15`, ca lỗi và khôi phục stream.
   - *Race condition & rò rỉ tài nguyên:* hàm tuần tự, dùng stream chuẩn, `std::vector` và RAII guard.
-- **Commit/issue liên quan:** *"Thêm module đọc/ghi dữ liệu và xuất CSV benchmark trong src/io.cpp"*.
+- **Commit/issue liên quan:** Thêm module đọc/ghi dữ liệu và xuất CSV benchmark trong src/io.cpp.
 
 ### 12
 - **Thời gian:** 2026-12-04
@@ -178,7 +178,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - *Đúng đắn & tái lập:* biên dịch cờ chặt 0 cảnh báo ở cả hai chế độ có và không `-fopenmp`; chạy bộ kiểm thử tạm đạt 47/47 mỗi chế độ (2026-12-04) và 7/7 (2026-12-05); `init_kpp` khớp bit-exact giữa `threads = 1, 2, 4, 8` qua `n = 17, 4096, 4097, 20000` và ca suy biến `total == 0`.
   - *Race condition & deadlock:* mỗi luồng chỉ ghi vào phần tử/khối riêng biệt, cộng tổng theo thứ tự khối cố định, không dùng khóa lồng.
   - *Rò rỉ tài nguyên:* chỉ dùng `std::vector` và `std::unordered_set` (RAII).
-- **Commit/issue liên quan:** *"Thêm hàm khởi tạo tâm random và k-means++ trong src/init.cpp"*.
+- **Commit/issue liên quan:** Thêm hàm khởi tạo tâm random và k-means++ trong src/init.cpp.
 
 ### 13
 - **Thời gian:** 2026-12-05
@@ -193,7 +193,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - *Đúng đắn:* dựng qua CMake không cảnh báo; `build/tmp_test_kmeans_seq.cpp` đạt PASS (gồm blobs `n=10000, d=16, k=16`, `iters=17`, `inertia=183501`). Sau đó đạt 4/4 trong `test_seq`, 661/661 trong `test_omp_vs_seq` và 52/52 khi đối chiếu `scikit-learn`.
   - *Race condition & deadlock:* thuật toán tuần tự hoàn toàn, không dùng đa luồng.
   - *Rò rỉ tài nguyên:* chỉ dùng `std::vector` (RAII), không dùng `new`/`delete`.
-- **Commit/issue liên quan:** *"Thêm cài đặt K-means tuần tự trong src/kmeans_seq.cpp"*.
+- **Commit/issue liên quan:** Thêm cài đặt K-means tuần tự trong src/kmeans_seq.cpp.
 
 ### 14
 - **Thời gian:** 2026-12-09
@@ -207,7 +207,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:**
   - *Đúng đắn:* biên dịch cờ chặt không cảnh báo; `ctest` đạt 3/3; chạy trực tiếp đạt 661/661 (Nhóm 1: 582/582, Nhóm 2: 78/78, Nhóm 3: `NO_SYNC` sai 20/20 lượt ở 4 luồng và 20/20 lượt ở 8 luồng).
   - *Rò rỉ tài nguyên:* chỉ dùng `std::vector`, không cấp phát thủ công.
-- **Commit/issue liên quan:** *"test(omp): them test_omp_vs_seq doi chieu kmeans_omp va chung minh race condition"*.
+- **Commit/issue liên quan:** test(omp): them test_omp_vs_seq doi chieu kmeans_omp va chung minh race condition.
 
 ### 15
 - **Thời gian:** 2026-12-21 (14:34–14:36, UTC+7)
@@ -221,7 +221,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:**
   - Đối chiếu [commands.txt](results/report_20261221/data/commands.txt) với [env.txt](results/report_20261221/data/env.txt) (kèm SHA-256 của `kmeans.exe` và `dot_bench.exe`).
   - Đủ 5 lượt chính thức mỗi cấu hình: 20 dòng [convergence/raw_kmeans.csv](results/report_20261221/data/convergence/raw_kmeans.csv), 135 dòng [dot/raw_dot.csv](results/report_20261221/data/dot/raw_dot.csv) và 60 dòng [dot/dot_total.csv](results/report_20261221/data/dot/dot_total.csv).
-- **Commit/issue liên quan:** *"Thêm kết quả thực nghiệm tích vô hướng và hội tụ K-means"*.
+- **Commit/issue liên quan:** Thêm kết quả thực nghiệm tích vô hướng và hội tụ K-means.
 
 <!-- ===================== Hậu ===================== -->
 
