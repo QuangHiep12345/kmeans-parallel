@@ -1,8 +1,8 @@
 # AI_USAGE – Công khai việc sử dụng AI
 
-Nhóm 37 – Chủ đề 6: K-means song song (OpenMP).
-Mỗi thành viên tự ghi các lần mình dùng AI theo mẫu của đề (mục B.2).
-AI không được dùng để tạo số liệu, biểu đồ, log thực nghiệm hay trích dẫn. Mọi số liệu trong báo cáo và slide lấy từ `results/`.
+Nhóm 37 – Chủ đề 6: K-means song song (OpenMP) và bài chung tính tích vô hướng hai vector.
+Mỗi thành viên tự ghi các lần dùng AI chính theo mẫu của đề (mục B.2).
+AI không được dùng để tạo số liệu, biểu đồ, log thực nghiệm hay trích dẫn giả. Mọi số liệu và biểu đồ trong báo cáo và slide đều xuất phát từ dữ liệu thực nghiệm lưu trong `results/`.
 
 ## Lịch sử
 
@@ -40,7 +40,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - *Deadlock:* chỉ có một vùng `critical` có tên, không lồng khóa; mọi barrier (ngầm sau `omp for`/`single`) đều được tất cả luồng đi qua, không nằm trong nhánh điều kiện.
   - *Sai số:* tâm lệch so với bản tuần tự khoảng 10⁻¹³, do thứ tự cộng số thực khác nhau; dưới ngưỡng 10⁻⁹ của test.
   - *Rò rỉ tài nguyên:* chỉ dùng `std::vector` (RAII), không có `new`/`delete` hay `malloc` thủ công.
-- **Commit/issue liên quan:** `[TODO: hash commit "feat(omp): kmeans_omp voi 4 variant…"]`, Pull Request nhánh `b/kmeans-omp`.
+- **Commit/issue liên quan:** commit `"feat(omp): kmeans_omp voi 4 variant ATOMIC/CRITICAL/LOCAL_REDUCE/NO_SYNC"` (thêm `src/kmeans_omp.cpp`) trên nhánh `b/kmeans-omp`, merge vào `main`.
 
 ### 3
 - **Thời gian:** 2026-12-05 – 2026-12-08
@@ -67,7 +67,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - Chạy với code thật của Hậu: **169/169 đạt**.
   - *Sai số:* so với `dot_seq` theo ngưỡng tương đối 10⁻¹² × Σ|aᵢbᵢ|; các ca có đáp án chính xác phải bằng tuyệt đối.
   - Test không tạo luồng hay cấp phát thủ công, nên không có nguy cơ deadlock hay rò rỉ.
-- **Commit/issue liên quan:** `[TODO: hash commit "test(dot): thêm test_dot…"]`.
+- **Commit/issue liên quan:** commit `"test(dot): thêm test_dot kiểm tra dot_reduction và dot_atomic so với dot_seq"` (thêm `tests/test_dot.cpp`).
 
 ### 5
 - **Thời gian:** 2026-12-18
@@ -82,25 +82,150 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - 7 ca đầu vào sai (`X`/`init_centroids` null, `n < 0`, `k = 0`, `max_iter = 0`, `tol` NaN hoặc vô cực) đều ném đúng lỗi; `tol = -1` vẫn chạy bình thường.
   - Chạy lại `test_omp_vs_seq`: vẫn 661/661 đạt.
   - *Rò rỉ tài nguyên:* ngoại lệ được ném trước khi cấp phát, nên không rò rỉ.
-- **Commit/issue liên quan:** `[TODO: hash commit "fix(omp): kiểm tra đầu vào…"]`.
+- **Commit/issue liên quan:** commit `"fix(omp): kiểm tra đầu vào trước khi cấp phát, ném invalid_argument giống kmeans_seq"` (sửa `src/kmeans_omp.cpp`).
 
 <!-- ===================== Hiệp ===================== -->
 
 ### 6
-- **Thời gian:** [TODO]
+- **Thời gian:** 2026-11-18 (commit ngày 2026-11-22)
 - **Người sử dụng:** Hiệp
-- **Công cụ/mô hình:** [TODO]
-- **Mục đích:** [TODO]
-- **Prompt hoặc tóm tắt prompt:** [TODO]
-- **Kết quả:** [TODO]
-- **Phần đã sử dụng:** [TODO]
-- **Chỉnh sửa của nhóm:** [TODO]
-- **Kiểm chứng:** [TODO]
-- **Commit/issue liên quan:** [TODO]
+- **Công cụ/mô hình:** Claude (claude.ai)
+- **Mục đích:** Tạo `.gitignore` cho dự án C++/Python để không đưa thư mục build, dữ liệu lớn và tệp tạm lên Git.
+- **Prompt hoặc tóm tắt prompt:** Nhờ tạo tệp `.gitignore` cho dự án `kmeans-parallel` theo cấu trúc thư mục đã thống nhất trong cùng phiên chat.
+- **Kết quả:** Tệp `.gitignore` bỏ qua thư mục `build/`, tệp biên dịch, `data/large/`, `*.bin`, `results/scratch/`, cache Python, log tạm và tệp IDE; vẫn giữ `data/sample/` và CSV kết quả chính thức.
+- **Phần đã sử dụng:** Toàn bộ `.gitignore` do AI tạo.
+- **Chỉnh sửa của nhóm:** Hiệp từng thử thêm các dòng bỏ qua `docs/`, `*.docx`, `*.pptx`, `*.pdf`, sau đó bỏ đi theo rà soát để không chặn tệp khai báo và hình PDF; bản commit giữ đúng các quy tắc chuẩn cho C++/Python/dữ liệu lớn.
+- **Kiểm chứng:** Hiệp chạy `git status` kiểm tra trực tiếp trên repo; Git bỏ qua đúng `build/` và vẫn theo dõi `data/sample/`, `results/`.
+- **Commit/issue liên quan:** *"Cập nhật .gitignore và khởi tạo cấu trúc thư mục dự án"*.
+
+### 7
+- **Thời gian:** 2026-11-18 (commit ngày 2026-11-22)
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** Claude (claude.ai)
+- **Mục đích:** Tạo header chung `include/kmeans.hpp` để cả ba thành viên code song song theo cùng giao diện.
+- **Prompt hoặc tóm tắt prompt:** Nhờ viết tệp header `include/kmeans.hpp` theo thiết kế cấu trúc dự án đã thống nhất trong cùng phiên chat.
+- **Kết quả:** Tệp `include/kmeans.hpp` gồm khối chú thích quy ước chung, ba enum (`Variant`, `Init`, `Schedule`), hai struct (`Config`, `Result`) và khai báo 5 hàm (`kmeans_seq`, `kmeans_omp`, `init_random`, `init_kpp`, `gen_blobs`).
+- **Phần đã sử dụng:** Toàn bộ khai báo enum, struct và chữ ký hàm trong `include/kmeans.hpp` sau khi chỉnh sửa.
+- **Chỉnh sửa của nhóm:**
+  - Thêm tham số mặc định `int threads = 1` cho `init_kpp` và bỏ `#include <string>` không dùng.
+  - Lược bỏ khối chú thích dài trước khi commit để header gọn gàng (chuyển các quy ước chung sang `docs/conventions.md`).
+- **Kiểm chứng:** Biên dịch sạch với `g++ -std=c++17 -Wall -Wextra` (0 cảnh báo); toàn bộ các tệp `.cpp` và `ctest` của cả nhóm biên dịch và chạy khớp theo header này.
+- **Commit/issue liên quan:** *"Thêm giao diện chung kmeans.hpp và io.hpp"*.
+
+### 8
+- **Thời gian:** 2026-11-18 (commit ngày 2026-11-22)
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** Claude (claude.ai)
+- **Mục đích:** Khai báo giao diện đọc/ghi dữ liệu và xuất kết quả CSV trong `include/io.hpp`.
+- **Prompt hoặc tóm tắt prompt:** Nhờ tạo tệp header `include/io.hpp` khớp với `include/kmeans.hpp` ngay sau bước chốt giao diện chung.
+- **Kết quả:** Tệp `include/io.hpp` khai báo 6 hàm (`load_bin`, `save_bin`, `load_csv`, `save_csv`, `print_csv_header`, `print_csv_row`) kèm chú thích định dạng tệp và thứ tự cột CSV.
+- **Phần đã sử dụng:** Toàn bộ 6 khai báo hàm trong `include/io.hpp`.
+- **Chỉnh sửa của nhóm:** Dùng `#include "kmeans.hpp"`, bổ sung cột `chunk` vào quy ước 18 cột CSV trong quá trình chốt thiết kế và rút gọn chú thích trước khi commit (đưa chi tiết quy ước vào `docs/conventions.md`).
+- **Kiểm chứng:** Biên dịch sạch với `g++ -std=c++17 -Wall -Wextra` (0 cảnh báo); khớp khi cài đặt `src/io.cpp`, `src/main.cpp` và chạy kiểm thử đọc/ghi.
+- **Commit/issue liên quan:** *"Thêm giao diện chung kmeans.hpp và io.hpp"*.
+
+### 9
+- **Thời gian:** 2026-12-02
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** Google Antigravity (Gemini)
+- **Mục đích:** Tạo `CMakeLists.txt` cho dự án C++17 + OpenMP, tích hợp `CTest` và cho phép bật/tắt target an toàn khi tệp `.cpp` chưa có đủ.
+- **Prompt hoặc tóm tắt prompt:** Gửi cấu trúc dự án trong `README.md`, nhờ viết `CMakeLists.txt` yêu cầu CMake >= 3.16, C++17, `find_package(OpenMP REQUIRED)`, Release mặc định `-O3`/`/O2`, thư viện tĩnh dùng chung và các target thực thi/kiểm thử tùy chọn.
+- **Kết quả:** Tệp `CMakeLists.txt` gồm target cờ dùng chung `kmeans_options`, thư viện tĩnh `kmeans_core`/`dot_core`, hàm `add_optional_executable` kiểm tra `EXISTS` và cấu hình `CTest`.
+- **Phần đã sử dụng:** Toàn bộ cấu trúc cấu hình trong `CMakeLists.txt`.
+- **Chỉnh sửa của nhóm:** Rút gọn các dòng tiêu đề chú thích và đối chiếu lại danh sách tệp nguồn/target với `README.md`, `include/kmeans.hpp`, `include/io.hpp`.
+- **Kiểm chứng:** Rà soát cú pháp, cờ tối ưu theo compiler và phụ thuộc target; dựng Release không cảnh báo và nhật ký `ctest` ngày 2026-12-21 đạt 3/3 bộ kiểm thử (`test_seq`, `test_omp_vs_seq`, `test_dot`).
+- **Commit/issue liên quan:** *"Thêm cấu hình build CMakeLists.txt cho C++17 và OpenMP"*.
+
+### 10
+- **Thời gian:** 2026-12-02 (chạy kiểm thử bổ sung ngày 2026-12-05)
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** Google Antigravity (Gemini)
+- **Mục đích:** Cài đặt hàm sinh cụm điểm Gaussian `gen_blobs` trong `src/data_gen.cpp` theo khai báo ở `include/kmeans.hpp`.
+- **Prompt hoặc tóm tắt prompt:** Gửi chữ ký `gen_blobs`, nhờ viết `src/data_gen.cpp` bằng C++17 sạch cảnh báo (`-Wall -Wextra`, `/W4`), dùng `std::mt19937(seed)` tái lập dữ liệu, tạo `k` tâm phân tách trong `[-10, 10]^d` (hỗ trợ `d, k` tới 64), lưu row-major có ép kiểu `size_t`, xử lý an toàn `sigma == 0` và thông báo lỗi tiếng Việt.
+- **Kết quả:** Tệp `src/data_gen.cpp` có kiểm tra đầu vào (`std::isfinite(sigma)`, chống tràn `size_t`), sinh `k` tâm bằng lấy mẫu loại bỏ tối đa 32 lần thử kết hợp chọn ứng viên xa nhất (ngưỡng `16 * d`) và xử lý an toàn `sigma == 0`.
+- **Phần đã sử dụng:** Toàn bộ hàm `gen_blobs` trong `src/data_gen.cpp`.
+- **Chỉnh sửa của nhóm:** Chuyển toàn bộ chuỗi ngoại lệ và chú thích sang tiếng Việt có dấu; đối chiếu chữ ký với `include/kmeans.hpp` và `docs/conventions.md`.
+- **Kiểm chứng:**
+  - *Đúng đắn:* chạy bộ kiểm thử tạm `build/tmp_test_data_gen.cpp` (2026-12-05) đạt 6/6 (`invalid_arguments`, `null_true_label`, `determinism_and_seed`, `zero_sigma`, `statistical_properties`, `edge_cases_and_bounds`); `test_omp_vs_seq` dùng trực tiếp dữ liệu do `gen_blobs` sinh.
+  - *Race condition & deadlock:* hàm tuần tự hoàn toàn, không dùng đa luồng.
+  - *Rò rỉ tài nguyên:* chỉ dùng `std::vector` (RAII), không cấp phát thủ công.
+- **Commit/issue liên quan:** *"Thêm hàm sinh dữ liệu Gaussian blobs trong src/data_gen.cpp"*.
+
+### 11
+- **Thời gian:** 2026-12-03
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** Google Antigravity (Gemini)
+- **Mục đích:** Cài đặt module đọc/ghi `.bin`, `.csv` và xuất bảng kết quả benchmark trong `src/io.cpp` theo `include/io.hpp` và `docs/conventions.md`.
+- **Prompt hoặc tóm tắt prompt:** Gửi `include/io.hpp`, `include/kmeans.hpp` và `docs/conventions.md`, nhờ viết `src/io.cpp` bằng C++17 sạch cảnh báo gồm `save_bin`/`load_bin` (chống tràn `size_t`, không làm hỏng dữ liệu khi lỗi), `save_csv`/`load_csv` (`setprecision(17)`, xử lý CRLF, kiểm tra chặt) và `print_csv_header`/`print_csv_row` (18 cột, khôi phục trạng thái `std::ostream` bằng RAII).
+- **Kết quả:** Tệp `src/io.cpp` có hàm `compute_matrix_size`, đọc/ghi nhị phân theo khối 64 MiB đối chiếu kích thước tệp, bộ phân tích số thực chặt cho CSV và lớp RAII `OstreamStateGuard`.
+- **Phần đã sử dụng:** Toàn bộ mã nguồn trong `src/io.cpp`.
+- **Chỉnh sửa của nhóm:** Đối chiếu 18 cột và chữ ký hàm với `include/io.hpp` và `docs/conventions.md`; xóa tệp test tạm `tests/test_io.cpp` sau khi kiểm chứng để giữ gọn `tests/`.
+- **Kiểm chứng:**
+  - *Đúng đắn:* dựng `kmeans_core` qua CMake (0 cảnh báo); biên dịch cờ chặt `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror` (0 cảnh báo); chạy kiểm thử tạm đạt 41/41 (2026-12-03) và 5/5 (2026-12-05), gồm round-trip `.bin` bit-exact, `.csv` sai số `<= 1e-15`, ca lỗi và khôi phục stream.
+  - *Race condition & rò rỉ tài nguyên:* hàm tuần tự, dùng stream chuẩn, `std::vector` và RAII guard.
+- **Commit/issue liên quan:** *"Thêm module đọc/ghi dữ liệu và xuất CSV benchmark trong src/io.cpp"*.
+
+### 12
+- **Thời gian:** 2026-12-04
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** Google Antigravity (Gemini)
+- **Mục đích:** Cài đặt hai hàm khởi tạo tâm `init_random` và `init_kpp` trong `src/init.cpp` bảo đảm tái lập kết quả giữa 1 luồng và nhiều luồng.
+- **Prompt hoặc tóm tắt prompt:** Gửi `include/kmeans.hpp` và `docs/conventions.md`, nhờ viết `src/init.cpp` bằng C++17 sạch cảnh báo (thông báo tiếng Việt): `init_random` dùng Floyd's sampling `O(k * d)` với `std::mt19937(seed)`; `init_kpp` song song hóa cập nhật `min_dist2` bằng OpenMP khi `threads > 1` với thứ tự cộng tổng cố định để khớp bit-exact, có fallback khi `total <= 0`.
+- **Kết quả:** Tệp `src/init.cpp` gồm `validate_common_inputs`, `init_random` (Floyd + `std::shuffle`) và `init_kpp` chia khối cố định `kBlockSize = 4096` với `schedule(static) num_threads(threads) if (threads > 1)`, cộng tổng theo thứ tự khối cố định và xử lý biên dấu phẩy động.
+- **Phần đã sử dụng:** Toàn bộ mã nguồn trong `src/init.cpp`.
+- **Chỉnh sửa của nhóm:** Bổ sung các ràng buộc biên (`k > n`, `threads <= 0`, Floyd's sampling, yêu cầu bit-exact đa luồng, quy ước tiếng Việt) và xóa tệp kiểm thử tạm sau khi kiểm chứng.
+- **Kiểm chứng:**
+  - *Đúng đắn & tái lập:* biên dịch cờ chặt 0 cảnh báo ở cả hai chế độ có và không `-fopenmp`; chạy bộ kiểm thử tạm đạt 47/47 mỗi chế độ (2026-12-04) và 7/7 (2026-12-05); `init_kpp` khớp bit-exact giữa `threads = 1, 2, 4, 8` qua `n = 17, 4096, 4097, 20000` và ca suy biến `total == 0`.
+  - *Race condition & deadlock:* mỗi luồng chỉ ghi vào phần tử/khối riêng biệt, cộng tổng theo thứ tự khối cố định, không dùng khóa lồng.
+  - *Rò rỉ tài nguyên:* chỉ dùng `std::vector` và `std::unordered_set` (RAII).
+- **Commit/issue liên quan:** *"Thêm hàm khởi tạo tâm random và k-means++ trong src/init.cpp"*.
+
+### 13
+- **Thời gian:** 2026-12-05
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** Google Antigravity (Gemini)
+- **Mục đích:** Cài đặt bản K-means tuần tự chuẩn `kmeans_seq` làm mốc đối chiếu cho bản OpenMP và `scikit-learn`.
+- **Prompt hoặc tóm tắt prompt:** Gửi `include/kmeans.hpp`, `include/timer.hpp` và `docs/conventions.md`, nhờ viết `src/kmeans_seq.cpp` thuần tuần tự (không `#pragma omp`), giữ nguyên tâm khi cụm rỗng, hòa khoảng cách chọn chỉ số nhỏ hơn, hỗ trợ `tol < 0` và đo riêng `t_assign`, `t_update`.
+- **Kết quả:** Tệp `src/kmeans_seq.cpp` (148 dòng) và tệp test tạm `build/tmp_test_kmeans_seq.cpp`.
+- **Phần đã sử dụng:** Toàn bộ `src/kmeans_seq.cpp`.
+- **Chỉnh sửa của nhóm:** Đối chiếu quy ước cụm rỗng, hòa khoảng cách, mốc đo thời gian và thông báo tiếng Việt với `docs/conventions.md`; không commit tệp test tạm trong `build/`.
+- **Kiểm chứng:**
+  - *Đúng đắn:* dựng qua CMake không cảnh báo; `build/tmp_test_kmeans_seq.cpp` đạt PASS (gồm blobs `n=10000, d=16, k=16`, `iters=17`, `inertia=183501`). Sau đó đạt 4/4 trong `test_seq`, 661/661 trong `test_omp_vs_seq` và 52/52 khi đối chiếu `scikit-learn`.
+  - *Race condition & deadlock:* thuật toán tuần tự hoàn toàn, không dùng đa luồng.
+  - *Rò rỉ tài nguyên:* chỉ dùng `std::vector` (RAII), không dùng `new`/`delete`.
+- **Commit/issue liên quan:** *"Thêm cài đặt K-means tuần tự trong src/kmeans_seq.cpp"*.
+
+### 14
+- **Thời gian:** 2026-12-09
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** Google Antigravity (Gemini)
+- **Mục đích:** Viết bộ kiểm thử tự động đối chiếu `src/kmeans_omp.cpp` (code của Nam) với `src/kmeans_seq.cpp` và chứng minh race condition ở `NO_SYNC`.
+- **Prompt hoặc tóm tắt prompt:** Gửi `include/kmeans.hpp`, `src/kmeans_omp.cpp`, `src/kmeans_seq.cpp` và `docs/conventions.md`, nhờ viết `tests/test_omp_vs_seq.cpp` kiểm tra 3 nhóm: đối chiếu `ATOMIC`/`CRITICAL`/`LOCAL_REDUCE` ở 1/2/4/8 luồng (`STATIC`/`DYNAMIC`, `chunk` 0 và 64), kiểm tra ca biên (cụm rỗng, hòa khoảng cách, bất biến đầu vào) và chạy lặp `NO_SYNC` 20 lần/mức tại 4 và 8 luồng.
+- **Kết quả:** Tệp `tests/test_omp_vs_seq.cpp` gồm 661 lượt kiểm tra, in bảng thống kê sai lệch `NO_SYNC` và tương thích `CTest`; đồng thời phát hiện `kmeans_omp.cpp` thiếu kiểm tra đầu vào (chuyển Nam sửa ở mục 5).
+- **Phần đã sử dụng:** Toàn bộ `tests/test_omp_vs_seq.cpp`.
+- **Chỉnh sửa của nhóm:** Bỏ hàm phụ `nearly_equal` không dùng để biên dịch sạch 0 cảnh báo.
+- **Kiểm chứng:**
+  - *Đúng đắn:* biên dịch cờ chặt không cảnh báo; `ctest` đạt 3/3; chạy trực tiếp đạt 661/661 (Nhóm 1: 582/582, Nhóm 2: 78/78, Nhóm 3: `NO_SYNC` sai 20/20 lượt ở 4 luồng và 20/20 lượt ở 8 luồng).
+  - *Rò rỉ tài nguyên:* chỉ dùng `std::vector`, không cấp phát thủ công.
+- **Commit/issue liên quan:** *"test(omp): them test_omp_vs_seq doi chieu kmeans_omp va chung minh race condition"*.
+
+### 15
+- **Thời gian:** 2026-12-21 (14:34–14:36, UTC+7)
+- **Người sử dụng:** Hiệp
+- **Công cụ/mô hình:** OpenAI Codex
+- **Mục đích:** Tự động hóa đợt đo bổ sung trên máy B (kiểm thử toàn bộ, tích vô hướng ở 3 kích thước và hội tụ K-means khi bật dừng sớm).
+- **Prompt hoặc tóm tắt prompt:** Nhờ rà soát các số liệu còn thiếu; khi thấy thiếu phần đo hội tụ K-means và tích vô hướng, nhờ viết script Python gọi các chương trình đã biên dịch để đo trên máy của Hiệp.
+- **Kết quả:** Tệp `results/report_20261221/measure.py` tự chạy `ctest`, `test_plot.py`, `compare_sklearn.py`, gọi `kmeans.exe` và `dot_bench.exe` (1 lượt warm-up + 5 lượt đo mỗi cấu hình), ghi lệnh và thời gian tiến trình rồi gọi `scripts/plot.py`.
+- **Phần đã sử dụng:** Toàn bộ `results/report_20261221/measure.py` và dữ liệu đo thật trong `results/report_20261221/data/`.
+- **Chỉnh sửa của nhóm:** Hiệp kiểm tra nhật ký, tách dữ liệu warm-up và đẩy toàn bộ script, CSV gốc, nhật ký lệnh cùng mã băm SHA-256 lên GitHub.
+- **Kiểm chứng:**
+  - Đối chiếu [commands.txt](results/report_20261221/data/commands.txt) với [env.txt](results/report_20261221/data/env.txt) (kèm SHA-256 của `kmeans.exe` và `dot_bench.exe`).
+  - Đủ 5 lượt chính thức mỗi cấu hình: 20 dòng [convergence/raw_kmeans.csv](results/report_20261221/data/convergence/raw_kmeans.csv), 135 dòng [dot/raw_dot.csv](results/report_20261221/data/dot/raw_dot.csv) và 60 dòng [dot/dot_total.csv](results/report_20261221/data/dot/dot_total.csv).
+- **Commit/issue liên quan:** *"Thêm kết quả thực nghiệm tích vô hướng và hội tụ K-means"*.
 
 <!-- ===================== Hậu ===================== -->
 
-### 7
+### 16
 - **Thời gian:** 2026-12-05.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -112,7 +237,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** Biên dịch và chạy kiểm tra MinGW/OpenMP thành công.
 - **Commit/issue liên quan:** Thêm bộ đo thời gian OpenMP.
 
-### 8
+### 17
 - **Thời gian:** 2026-12-05.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -124,7 +249,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** Build C++17/OpenMP thành công; đối chiếu bằng test_dot (mục 4).
 - **Commit/issue liên quan:** Thêm tích vô hướng tuần tự, reduction và atomic.
 
-### 9
+### 18
 - **Thời gian:** 2026-12-05.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -136,7 +261,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** Chạy thử đúng 3 dòng/7 cột, sai số <1e-9; size=0 trả mã 1, lỗi mở file trả mã 2.
 - **Commit/issue liên quan:** Thêm chương trình benchmark tích vô hướng.
 
-### 10
+### 19
 - **Thời gian:** 2026-12-05.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -148,7 +273,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** Chạy từ ngoài repo; kiểm tra CIM, UTF-8 và không lộ người dùng/IP.
 - **Commit/issue liên quan:** Thêm script môi trường Windows, sau chuyển sang Bash.
 
-### 11
+### 20
 - **Thời gian:** 2026-12-13.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -160,7 +285,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** Syntax đạt; chạy được với đường dẫn Unicode; file đã có trả mã 2, hash không đổi.
 - **Commit/issue liên quan:** Thêm và hoàn thiện script môi trường Bash.
 
-### 12
+### 21
 - **Thời gian:** 2026-12-08.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -172,7 +297,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** Stub không ghi CSV; k>n hoặc seq nhiều thread báo lỗi; Quick chạy được sau tích hợp.
 - **Commit/issue liên quan:** Thêm CLI, bỏ stub và chuẩn hóa tham số bản tuần tự.
 
-### 13
+### 22
 - **Thời gian:** 2026-12-13.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -184,7 +309,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** Build -O3 -DNDEBUG; cả bốn ca đạt.
 - **Commit/issue liên quan:** Thêm kiểm thử bản tuần tự.
 
-### 14
+### 23
 - **Thời gian:** 2026-12-13.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -196,7 +321,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** CSV giả cho S=2, E=1; chấp nhận result âm; 3 test_plot đạt, kiểm tra ảnh và hash dữ liệu không đổi.
 - **Commit/issue liên quan:** Thêm plot, kiểm tra chất lượng và bài kiểm thử.
 
-### 15
+### 24
 - **Thời gian:** 2026-12-13.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
@@ -208,7 +333,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kiểm chứng:** Dry-run không tạo file; Quick đủ 70 dòng K-means, 25 dòng dot, mỗi nhóm 5 lần; CTest 3/3. Chỉ kết luận pilot: [báo cáo](docs/pilot_quick_20261213_230612.md).
 - **Commit/issue liên quan:** Thêm điều phối benchmark và hướng dẫn sử dụng.
 
-### 16
+### 25
 - **Thời gian:** 2026-12-13.
 - **Người sử dụng:** Hậu
 - **Công cụ/mô hình:** OpenAI Codex.
