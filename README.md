@@ -1,234 +1,184 @@
-# K-means song song (OpenMP)
+# K-means song song bằng OpenMP
 
-Đồ án môn **Lập trình tính toán song song** – Chủ đề 6: K-means song song.
+**Nhóm 37 · Lập trình tính toán song song · C++17**
 
-Dự án cài đặt thuật toán phân cụm K-means bằng C++17 ở hai phiên bản: **tuần tự** và **song song hóa bằng OpenMP**. Nhóm tập trung vào bài toán xử lý tranh chấp (race condition) khi cộng dồn tọa độ để cập nhật tâm cụm, so sánh nhiều cách xử lý và đánh giá hiệu năng cùng chất lượng hội tụ. Kèm theo là bài chung của môn: **tích vô hướng của hai vector**.
+Nhóm thực hiện hai bài trên CPU đa nhân dùng bộ nhớ chia sẻ. Bài chung so sánh `reduction` và `atomic` khi tính tích vô hướng hai vectơ. Ở chủ đề 6, nhóm song song hóa bước gán cụm và cập nhật tâm của thuật toán Lloyd, sau đó đo chi phí đồng bộ và ảnh hưởng của cách khởi tạo đến hội tụ.
+
+## Kết quả trong báo cáo
+
+Mỗi cấu hình có một lượt làm nóng riêng và năm lượt đo chính thức. Bảng dưới dùng trung vị của năm lượt đo. Các liên kết dẫn đến dữ liệu đã lưu, có thể xem trực tiếp trên GitHub.
+
+| Thí nghiệm | Kết quả tiêu biểu | Dữ liệu |
+|---|---|---|
+| Tích vô hướng (mục 2.4) | Với 20 triệu phần tử, bản tuần tự mất 20 ms. Ở 8 luồng, `reduction` mất 16 ms và `atomic` mất 776 ms. | [Thời gian hàm](results/report_20261221/data/dot/raw_dot.csv) · [Thời gian tiến trình](results/report_20261221/data/dot/dot_total.csv) · [Thống kê](results/report_20261221/data/dot/analysis/summary.csv) |
+| Hiệu năng K-means sau 10 vòng Lloyd (mục 4.2–4.6.1) | Với 1 triệu điểm, `d = k = 16`, K-means++ và lịch tĩnh, `local` 8 luồng giảm thời gian tính từ 1,364 s xuống 0,386 s. Mức tăng tốc đạt 3,53 lần khi tính riêng vòng Lloyd và 1,89 lần khi tính tổng thời gian. | [CSV gốc](results/batch_20261219_131450_focused_1281/raw_kmeans.csv) · [Thống kê](results/batch_20261219_131450_focused_1281/analysis/summary.csv) |
+| Hội tụ K-means khi bật dừng sớm (mục 4.6.2) | Với 100.000 điểm, `d = k = 16`, `local` 4 luồng và `seed = 42`, Random cần 108 vòng (0,610 s tổng cộng), K-means++ cần 48 vòng (0,312 s). | [CSV gốc](results/report_20261221/data/convergence/raw_kmeans.csv) · [Thống kê](results/report_20261221/data/convergence/analysis/summary.csv) |
+
+Để so sánh hiệu năng, nhóm cố định 10 vòng Lloyd. Để đánh giá hội tụ, nhóm bật dừng sớm và ghi số vòng, inertia cuối cùng và tổng thời gian. Mỗi phép tính mức tăng tốc dùng mốc tuần tự trong cùng đợt đo, trên cùng phần cứng và cùng cấu hình dữ liệu.
 
 ## Thành viên
 
-| Thành viên | GitHub | Vai trò chính |
-|---|---|---|
-| A – TODO tên | @TODO | Nền tảng và bản tuần tự: `kmeans.hpp`, `io`, sinh dữ liệu, khởi tạo tâm, K-means tuần tự, `CMakeLists.txt` |
-| B – TODO tên | @TODO | Phần lõi song song: các variant OpenMP, kiểm tra race condition, đối chiếu scikit-learn |
-| C – TODO tên | @TODO | Công cụ đo: CLI, timer, script benchmark, biểu đồ, bài chung (tích vô hướng) |
+| Họ và tên | MSSV | GitHub | Công việc chính |
+|---|---|---|---|
+| Đinh Quang Hiệp | 20237327 | [@QuangHiep12345](https://github.com/QuangHiep12345) | Khung dự án, sinh dữ liệu, khởi tạo tâm, K-means tuần tự, kiểm thử đối chiếu OpenMP, đo thời gian tính tích vô hướng và đánh giá hội tụ K-means |
+| Lại Thành Nam | 20237368 | [@namlaithanh412](https://github.com/namlaithanh412) | K-means OpenMP, xử lý tranh chấp, hạn chế chia sẻ giả, kiểm thử tích vô hướng và tổng hợp bài trình chiếu |
+| Hoàng Công Hậu | 20237326 | [@conghau13](https://github.com/conghau13) | Tích vô hướng, bộ đo thời gian, điều phối thực nghiệm, kiểm thử bản tuần tự, đối chiếu scikit-learn và tổng hợp số liệu |
 
-Đóng góp chi tiết xem `CONTRIBUTIONS.md`. Việc sử dụng AI xem `AI_USAGE.md`.
+Cả ba thành viên cùng viết báo cáo. Hồ sơ nhóm gồm `CONTRIBUTIONS.md` (phân công và các commit tiêu biểu) và `AI_USAGE.md` (khai báo sử dụng AI).
 
-## Mục tiêu
+## Tạo lại bảng thống kê và biểu đồ từ CSV
 
-**Bài chung.** Tính tích vô hướng của hai vector, có bản tuần tự và bản song song, so sánh thời gian.
-
-**Bài riêng (Chủ đề 6).** Cài đặt K-means, song song hóa bước gán cụm và bước cập nhật tâm, xử lý tranh chấp khi cộng dồn. Khảo sát ảnh hưởng của:
-
-- số điểm dữ liệu `n`,
-- số chiều `d`,
-- số cụm `k`,
-- cách khởi tạo tâm (ngẫu nhiên hoặc k-means++),
-- số thread và cách lập lịch (static, dynamic).
-
-Báo cáo cả **thời gian** (speedup, efficiency) và **chất lượng hội tụ** (số vòng lặp, inertia).
-
-## Thuật toán
-
-K-means lặp hai bước cho tới khi hội tụ:
-
-1. **Gán cụm:** mỗi điểm được gán cho tâm gần nhất.
-2. **Cập nhật tâm:** mỗi tâm bằng trung bình các điểm thuộc cụm đó.
-
-Thuật toán dừng khi tâm gần như không đổi (ngưỡng `tol`) hoặc đạt số vòng lặp tối đa (`max_iter`). Độ phức tạp mỗi vòng lặp là O(n · k · d).
-
-Hai cách khởi tạo tâm được cài đặt:
-
-- **Random:** chọn ngẫu nhiên k điểm dữ liệu làm tâm.
-- **k-means++:** chọn tâm lần lượt theo xác suất tỉ lệ với bình phương khoảng cách tới tâm gần nhất đã chọn, thường cho khởi đầu tốt hơn và ít vòng lặp hơn.
-
-Dữ liệu thí nghiệm được sinh tổng hợp dưới dạng các đám mây điểm Gaussian (Gaussian blobs) với seed cố định, nên cùng seed luôn cho cùng dữ liệu.
-
-## Thiết kế song song theo PCAM
-
-| Bước | Áp dụng trong dự án |
-|---|---|
-| **Partition** | Chia theo điểm dữ liệu: mỗi điểm là một tác vụ độc lập ở bước gán cụm |
-| **Communication** | Cộng dồn tổng tọa độ và số điểm theo từng cụm. Đây là chỗ có thể tranh chấp giữa các thread |
-| **Agglomeration** | Gộp các điểm liên tiếp thành khối cho mỗi thread để giảm chi phí lập lịch và tận dụng cache |
-| **Mapping** | Dùng `schedule(static)` hoặc `schedule(dynamic)` của OpenMP để ánh xạ khối vào thread/core |
-
-Bước gán cụm song song hóa tự nhiên vì các điểm độc lập với nhau. Khó khăn nằm ở bước cập nhật tâm, nơi nhiều thread cùng cộng vào các tổng chung.
-
-## Các variant xử lý tranh chấp
-
-| Variant | Ý tưởng | Vai trò |
-|---|---|---|
-| `seq` | Bản tuần tự | Chuẩn đúng để đối chiếu mọi bản khác |
-| `atomic` | `#pragma omp atomic` trên từng phép cộng dồn | So sánh |
-| `critical` | Bọc cả đoạn cộng dồn trong `critical`, mỗi lúc chỉ một thread vào | Mốc chậm |
-| `local` | Mỗi thread có accumulator cục bộ (có padding chống false sharing), cuối cùng gộp lại (reduction) | Dự kiến nhanh nhất, chạy chính |
-| `nosync` | Không đồng bộ gì, **cố ý sai** | Chứng minh race condition, không dùng để so tốc độ |
-
-Quy ước để so sánh công bằng: mọi variant dùng cùng tâm khởi tạo (cùng seed), cùng tiêu chí dừng và cùng cách xử lý cụm rỗng. Khi cần đo thời gian thuần, có thể cố định số vòng lặp.
-
-## Bài chung: tích vô hướng
-
-Ba cách tính tích vô hướng của hai vector:
-
-- tuần tự,
-- OpenMP với `reduction`,
-- OpenMP với `atomic`.
-
-Chương trình `dot_bench` sinh hai vector, chạy ba cách, đo thời gian và ghi kết quả ra CSV.
-
-## Thiết kế thí nghiệm
-
-- **Kích thước dữ liệu:** tối thiểu 3 mức, trong đó có một mức đủ lớn.
-- **Biến khảo sát:** `n`, `d`, `k`, cách khởi tạo, số thread, variant, kiểu lập lịch.
-- **Độ lặp:** mỗi cấu hình chạy ít nhất 5 lần, báo cáo median cùng min–max hoặc IQR.
-- **Chỉ số hiệu năng:** Speedup = T_seq / T_p, Efficiency = Speedup / p.
-- **Chỉ số hội tụ:** số vòng lặp và inertia cuối.
-- **Phân tách thời gian:** thời gian khởi tạo, I/O, bước gán, bước cập nhật, tổng tính toán và tổng cộng.
-- **Môi trường:** cố định môi trường chạy, ghi lại cấu hình máy vào `results/env.txt`.
-
-Mỗi lần chạy ghi một dòng CSV gồm cấu hình, số vòng lặp, inertia và các mốc thời gian. Mọi số liệu và biểu đồ trong báo cáo chỉ lấy từ các file CSV do script sinh ra, không nhập tay.
-
-| Mục | Giá trị |
-|---|---|
-| CPU / số lõi / số thread phần cứng | TODO |
-| RAM | TODO |
-| Hệ điều hành | TODO |
-| Compiler + phiên bản | TODO |
-| Cờ tối ưu | `-O3 -fopenmp` |
-| Phiên bản thư viện (CMake, Python, scikit-learn...) | TODO |
-
-## Kiểm thử
-
-| Test | Kiểm tra |
-|---|---|
-| `test_seq` | Bản tuần tự trên dataset nhỏ có đáp án biết trước, gồm ca cụm rỗng và ca hai tâm cách đều |
-| `test_omp_vs_seq` | Bản song song cho cùng kết quả với bản tuần tự khi chạy 1/2/4/8 thread. Riêng `nosync` thì đếm số lần sai |
-| `test_dot` | Ba cách tính tích vô hướng khớp nhau trong dung sai |
-| `compare_sklearn.py` | So inertia cuối với scikit-learn khi xuất phát từ cùng tâm đầu |
-
-Ngoài so sánh kết quả với bản tuần tự, race condition còn được rà soát bằng công cụ phân tích luồng (ThreadSanitizer hoặc Archer).
-
-## Cấu trúc thư mục
-
-```
-kmeans-parallel/
-├── include/
-│   ├── kmeans.hpp          # Interface chung: Config, Result, khai báo hàm
-│   ├── io.hpp              # Đọc/ghi dữ liệu, in dòng CSV
-│   ├── timer.hpp           # Đồng hồ đo thời gian
-│   └── dot_product.hpp     # Khai báo 3 hàm tích vô hướng
-├── src/
-│   ├── main.cpp            # CLI, nạp/sinh dữ liệu, chạy và ghi kết quả
-│   ├── data_gen.cpp        # Sinh dữ liệu Gaussian blobs
-│   ├── init.cpp            # Khởi tạo tâm: random, k-means++
-│   ├── io.cpp              # Đọc/ghi nhị phân và CSV
-│   ├── kmeans_seq.cpp      # Bản tuần tự
-│   ├── kmeans_omp.cpp      # Bản song song OpenMP (các variant)
-│   ├── dot_product.cpp     # Bài chung: tích vô hướng
-│   └── dot_bench.cpp       # Chương trình đo bài chung
-├── tests/                  # test_seq, test_omp_vs_seq, test_dot, compare_sklearn.py
-├── scripts/
-│   ├── gen_data.sh         # Sinh sẵn dữ liệu lớn cho benchmark
-│   ├── env_info.sh         # Ghi thông tin môi trường
-│   ├── run_bench.sh        # Chạy hàng loạt cấu hình thí nghiệm
-│   └── plot.py             # Tính median, speedup, efficiency và vẽ biểu đồ
-├── data/
-│   └── sample/             # Dữ liệu mẫu nhỏ (dữ liệu lớn không commit)
-├── results/                # CSV thô, env.txt, biểu đồ
-├── docs/                   # Báo cáo và slide
-├── CMakeLists.txt
-├── README.md
-├── AI_USAGE.md
-└── CONTRIBUTIONS.md
-```
-
-Luồng chạy tổng thể: `main.cpp` đọc tham số, nạp hoặc sinh dữ liệu, khởi tạo tâm, chạy bản tuần tự hoặc song song, rồi ghi một dòng kết quả vào CSV. `plot.py` đọc CSV để tính speedup, efficiency và vẽ biểu đồ.
-
-## Yêu cầu môi trường
-
-- Compiler hỗ trợ C++17 và OpenMP (GCC ≥ 9, hoặc Clang có libomp)
-- CMake ≥ 3.16
-- Python 3.9+ với `numpy`, `pandas`, `matplotlib`, `scikit-learn` (cho script vẽ biểu đồ và kiểm thử đối chiếu)
-- bash
-
-## Chạy benchmark bằng MSYS2 Bash
-
-Dùng shell MSYS2 MinGW64 với `cmake`, `ninja`, `g++`, `ctest`, `git`,
-Windows PowerShell và Python có `pandas`, `numpy`, `matplotlib` trong PATH.
-Ninja được dùng để hỗ trợ đường dẫn có khoảng trắng và tiếng Việt.
-Nếu Python MSYS2 chưa có thư viện, đặt `PYTHON` tới Python đã cài chúng:
-
-```bash
-export PYTHON='C:/path/to/python.exe'  # chỉ cần khi đổi interpreter
-bash scripts/run_bench.sh --mode quick --dry-run
-bash scripts/run_bench.sh --mode quick
-bash scripts/run_bench.sh --mode full --dry-run
-```
-
-Script chạy được từ mọi thư mục khi truyền đường dẫn đầy đủ tới script.
-Dry-run chỉ in lệnh, cấu hình và số lượt chạy; không tạo thư mục hoặc file.
-Quick build Release trong `build-bench-ninja`, chạy CTest rồi benchmark
-14 cấu hình K-means (100.000/16/16, random/kpp, seq và atomic/critical/local,
-thread 1/2, static) và 5 cấu hình dot (10 triệu phần tử, seq và reduction/atomic
-với thread 1/2). Mỗi cấu hình có 5 lần chính thức và warm-up riêng.
-Full dùng các mức 100 nghìn/1 triệu/10 triệu và sweep d/k theo conventions,
-thread 1/2/4/8, static/dynamic, random/kpp; dot dùng 1 triệu/10 triệu.
-Full có thể rất lâu: xem dry-run và chạy pilot trước.
-
-Mỗi đợt ghi vào `results/batch_<timestamp>_<mode>_<pid>/` gồm env.txt,
-run.log, raw_kmeans.csv, raw_dot.csv, staging/, warmup/ và analysis/.
-Script môi trường nhận `--out` để ghi metadata đợt riêng và luôn từ chối ghi đè.
-Seed=42 cố định; Quick max_iter=10, Full max_iter=100; tol=-1 ép đủ số vòng.
-Thứ tự round nằm ngoài cùng; mỗi baseline K-means chỉ chạy một lần mỗi
-`n,d,k,init,seed,run`. Không có nosync trong benchmark hiệu năng.
-
-dot_bench vẫn tự warm-up mỗi variant. Các lần seq lặp giữa các thread được
-giữ nguyên trong staging; `plot.py` tự động tạo raw_dot.csv với đúng
-một baseline seq cho mỗi n/run. Script không sửa CSV gốc hoặc chọn theo thời
-gian tốt nhất. Warm-up không đưa vào summary. Lỗi lệnh làm dừng ngay, báo
-lệnh/mã thoát và giữ đợt chưa hoàn thành để chẩn đoán; không trộn với đợt sau.
-
-## Tổng hợp và vẽ benchmark
-
-Phụ thuộc Python cho `scripts/plot.py`: `pandas`, `numpy`, `matplotlib`.
-Cài bằng `python -m pip install pandas numpy matplotlib`.
+Dùng **PowerShell** tại thư mục gốc của kho. Bước này chỉ cần Python cùng các thư viện phân tích. Có thể bỏ qua phần biên dịch nếu chỉ cần kiểm tra số liệu đã công bố.
 
 ```powershell
-python scripts/plot.py --input-dir results --output-dir results/analysis
-# Dữ liệu GIẢ để kiểm tra công thức, không dùng trong báo cáo thực nghiệm:
-python scripts/plot.py --input-dir data/sample/fake_benchmark --output-dir results/fake_plot_check
+python -m pip install numpy pandas matplotlib
+
+$hieuNang = "results/batch_20261219_131450_focused_1281"
+$tichVoHuongVaHoiTu = "results/report_20261221/data"
+python scripts/plot.py --input-dir "$hieuNang" --output-dir results/scratch/hieu-nang-kmeans
+python scripts/plot.py --input-dir "$tichVoHuongVaHoiTu/dot" --output-dir results/scratch/tich-vo-huong
+python scripts/plot.py --input-dir "$tichVoHuongVaHoiTu/convergence" --output-dir results/scratch/hoi-tu-kmeans
 ```
 
-Thư mục đầu vào chứa `raw_kmeans.csv` và/hoặc `raw_dot.csv` theo schema cố định.
-Mỗi thư mục chỉ chứa một đợt benchmark. Cố định `max_iter`, `tol` trong đợt
-K-means và ghi các giá trị đó trong `env.txt`/log; cố định seed cho dot và ghi
-vào `env.txt` vì schema dot không có cột seed. Không ghép các đợt có điều kiện khác nhau.
+Mỗi thư mục đầu ra có `summary.csv` và `figures/` chứa biểu đồ PNG, PDF. [Script thống kê](scripts/plot.py) tính trung vị, min, max, hai tứ phân vị và `IQR = Q3 − Q1`. Các thời gian trong CSV dùng đơn vị giây.
 
-`summary.csv` đặt trong `--output-dir`, gồm median/min/max/q25/q75/iqr của
-từng chỉ số, số lần chạy, speedup và efficiency. K-means dùng `t_compute`,
-dot dùng `time_s` để tính tỷ lệ. Baseline K-means cùng `n,d,k,init,seed`;
-baseline dot cùng `n`. Baseline không tách theo schedule/chunk. Run trùng,
-baseline thiếu/không rõ ràng hoặc thời gian bằng 0 làm script báo lỗi.
-Sai số inertia được cảnh báo với `rtol=1e-9`, `atol=1e-12`; iters so chính xác.
-`nosync` chỉ giữ thống kê, không tính speedup hay đưa vào biểu đồ.
+- **K-means.** `t_compute = t_assign + t_update`. `t_total` tính từ lúc bắt đầu cấp phát dữ liệu đến khi hoàn tất tính inertia, trước khi ghi CSV. Dữ liệu sinh trong RAM nên `t_io = 0`.
+- **Tích vô hướng.** `time_s` đo riêng từng hàm. Mỗi cặp kích thước và lượt đo chỉ giữ một mốc tuần tự trong `raw_dot.csv`. Cột `process_s` trong `dot_total.csv` đo cả tiến trình chạy ba phiên bản, dùng riêng cho Bảng 2.2. Script vẽ biểu đồ không tổng hợp cột này.
+- **Mức tăng tốc và hiệu suất.** `speedup = median(T_seq) / median(T_p)`, `efficiency = speedup / p` với `p` là số luồng. Script dùng `t_compute` cho K-means và `time_s` cho tích vô hướng. Để tính mức tăng tốc toàn chương trình K-means, lấy tỷ số hai giá trị `t_total_median` tương ứng.
 
-PNG 200 dpi và PDF nằm trong `--output-dir/figures/`. Thanh sai số thời gian,
-iters và inertia là min-max quanh median; speedup/efficiency tính từ median.
-Biểu đồ dot có trục thời gian log. Các ô trống trong summary là trường không
-áp dụng cho loại benchmark đó. Dữ liệu giả có đáp án kiểm tra trong
-`data/sample/fake_benchmark/env.txt`.
+| Phép đo | Dữ liệu chính thức | Nhật ký |
+|---|---|---|
+| Hiệu năng K-means với 10 vòng Lloyd | 32 cấu hình, 160 dòng | [Môi trường đo](results/batch_20261219_131450_focused_1281/env.txt) |
+| Hội tụ K-means | 4 cấu hình, 20 dòng | [Môi trường đo](results/report_20261221/data/env.txt) |
+| Tích vô hướng | 27 cấu hình, 135 dòng và 60 lượt đo thời gian tiến trình | [Môi trường đo](results/report_20261221/data/env.txt) |
 
-## Nguồn tham khảo và giấy phép
+Khi kiểm tra hạt giống và điều kiện dừng, có thể đối chiếu [các lệnh đo tích vô hướng và hội tụ K-means](results/report_20261221/data/commands.txt).
 
-| Thư viện / mã ngoài | Nguồn | Giấy phép | Dùng ở đâu |
-|---|---|---|---|
-| TODO | TODO | TODO | TODO |
+## Biên dịch và kiểm thử
 
-Tài liệu tham khảo: TODO (giáo trình, bài báo về K-means và k-means++, tài liệu OpenMP).
+Các lệnh sau dùng Windows 64-bit, GCC/MinGW-w64 hỗ trợ C++17 và OpenMP, CMake từ 3.16, Ninja và Python. Mở PowerShell tại thư mục chứa [CMakeLists.txt](CMakeLists.txt). Đảm bảo `g++`, `cmake`, `ctest`, `ninja` và `python` có trong `PATH`.
 
-Giấy phép mã nguồn: TODO (ví dụ MIT, hoặc ghi "dùng cho mục đích học tập").
+```powershell
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DBUILD_KMEANS_APP=ON -DBUILD_DOT_BENCH=ON
+cmake --build build --parallel 2
+cmake -E chdir build ctest --output-on-failure
+```
 
-## Sử dụng AI có trách nhiệm
+CTest chạy ba chương trình C++. Khi đo lại cả đợt, nên dùng các phiên bản CMake trong bảng môi trường bên dưới vì script đo còn dùng các tùy chọn `ctest --test-dir` và `--no-tests=error`.
 
-Mọi việc dùng AI đều được ghi trong `AI_USAGE.md` (công cụ, ngày, mục đích, prompt chính, phần được dùng hoặc chỉnh sửa, cách kiểm chứng). Mã do AI gợi ý đều được kiểm thử và rà soát race condition, sai số, rò rỉ tài nguyên. Mỗi thành viên hiểu và bảo vệ được mọi dòng mã. AI không được dùng để tạo số liệu, biểu đồ hay log thực nghiệm.
+Chạy thêm hai bộ kiểm thử Python từ thư mục gốc. [Bộ đối chiếu](tests/compare_sklearn.py) dùng chương trình `build/sklearn_runner.exe` do CMake tạo.
+
+```powershell
+python -m pip install numpy pandas matplotlib scipy scikit-learn threadpoolctl
+python tests/test_plot.py -v
+python tests/compare_sklearn.py
+```
+
+| Bộ kiểm thử | Nội dung | Kết quả kiểm thử |
+|---|---|---|
+| [test_seq](tests/test_seq.cpp) | Nhãn, tâm và inertia trên dữ liệu nhỏ, gồm cụm rỗng và điểm cách đều hai tâm | 4/4 trường hợp đạt |
+| [test_omp_vs_seq](tests/test_omp_vs_seq.cpp) | Đối chiếu OpenMP với bản tuần tự ở 1, 2, 4 và 8 luồng, kiểm tra riêng `NO_SYNC` | 661/661 kiểm tra đạt |
+| [test_dot](tests/test_dot.cpp) | So sánh `reduction`, `atomic` và bản tuần tự | 169/169 kiểm tra đạt |
+| [test_plot.py](tests/test_plot.py) | Công thức thống kê, cảnh báo và bảo toàn CSV gốc | 3/3 kiểm thử đạt |
+| [compare_sklearn.py](tests/compare_sklearn.py) | So sánh nhãn, tâm cụm và inertia với scikit-learn từ cùng dữ liệu và tâm ban đầu | 52/52 phép đối chiếu đạt |
+
+`NO_SYNC` cố ý cho nhiều luồng ghi vào cùng ô nhớ. Trong đợt kiểm thử đã ghi nhận, kết quả sai ở 40/40 lượt. Kiểm thử này đạt khi phát hiện sai lệch. Số lần sai có thể thay đổi giữa các lần chạy.
+
+## Chạy thử từng chương trình
+
+Sau khi biên dịch, có thể chạy thử K-means với 100.000 điểm và tính tích vô hướng với 5 triệu phần tử. Các lệnh PowerShell sau ghi vào một thư mục riêng để tránh nối thêm dòng vào dữ liệu gốc.
+
+```powershell
+$demo = "results/scratch/thu-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
+New-Item -ItemType Directory -Path $demo -Force | Out-Null
+$env:OMP_DYNAMIC = "FALSE"
+./build/kmeans.exe --n 100000 --d 16 --k 16 --init kpp --variant seq --threads 1 --seed 42 --max-iter 300 --tol 1e-8 --run-id 1 --out "$demo/raw_kmeans.csv"
+./build/kmeans.exe --n 100000 --d 16 --k 16 --init kpp --variant local --threads 4 --seed 42 --max-iter 300 --tol 1e-8 --run-id 1 --out "$demo/raw_kmeans.csv"
+./build/dot_bench.exe --size 5000000 --threads 4 --seed 42 --run-id 1 --out "$demo/raw_dot.csv"
+```
+
+Hai lệnh K-means ghi hai dòng kết quả để so sánh bản tuần tự với bản song song. Một lần gọi `dot_bench` ghi ba dòng tương ứng với `seq`, `reduction` và `atomic`. Các lệnh này chỉ chạy thử một lượt. Để tính trung vị và IQR theo báo cáo, dùng quy trình năm lượt đo dưới đây.
+
+## Đo lại các cấu hình trong báo cáo
+
+### Đo hiệu năng K-means với 10 vòng Lloyd
+
+Mở **MSYS2 MinGW64 Bash** tại thư mục gốc. Ngoài các công cụ biên dịch, cần Git, `powershell.exe` và Python có NumPy, pandas, Matplotlib. Nếu cần chọn trình thông dịch khác, đặt biến `PYTHON` trỏ tới Python đã cài các thư viện này.
+
+[Script hiện tại](scripts/run_bench.sh) hỗ trợ `quick` và `full`. Đợt 19/12 dùng chế độ `focused` trong [bản lưu của đợt đo](results/batch_20261219_131450_focused_1281/run_recipe.sh). Script tìm thư mục gốc qua thư mục cha và gọi hai tệp bên cạnh nó. Khối lệnh dưới đây tạo một thư mục tạm ngay dưới gốc kho, chuẩn hóa xuống dòng LF trên các bản sao và in kế hoạch chạy.
+
+```bash
+runner=$(mktemp -d ./build-run.XXXXXX) &&
+tr -d '\r' < results/batch_20261219_131450_focused_1281/run_recipe.sh > "$runner/run_bench.sh" &&
+tr -d '\r' < scripts/env_info.sh > "$runner/env_info.sh" &&
+cp scripts/plot.py "$runner/plot.py" &&
+bash "$runner/run_bench.sh" --mode focused --dry-run
+```
+
+Kiểm tra kế hoạch có 32 cấu hình, 160 lượt đo và 32 lượt làm nóng. Để thực hiện đợt đo, chạy lệnh sau trong cùng cửa sổ Bash.
+
+```bash
+bash "$runner/run_bench.sh" --mode focused
+```
+
+Script biên dịch vào `build-bench-ninja/`, chạy CTest và ghi một đợt mới vào `results/batch_<thời_gian>_focused_<pid>/`. Các phép đo dùng `max_iter = 10`, `tol = -1` và `chunk = 0`. Cấu hình lớn nhất có 10 triệu điểm. Nhật ký đợt đo hiệu năng ghi commit `d99e629` cùng các thay đổi chưa commit. Quy trình trên dùng cấu hình đo đã lưu với mã nguồn hiện tại.
+
+Để thử các chế độ khác, thay `focused` bằng `quick` hoặc `full` trong lệnh xem trước. Chế độ `quick` chạy K-means với 100.000 điểm và tích vô hướng với 10 triệu phần tử. Chế độ `full` tăng lên 100 vòng Lloyd và khảo sát cả hai lịch phân việc.
+
+### Đo thời gian tính tích vô hướng và đánh giá hội tụ K-means
+
+Sau khi biên dịch vào `build/` và cài các thư viện Python, chạy từ **PowerShell** ở thư mục gốc. [Script đo](results/report_20261221/measure.py) yêu cầu đường dẫn đầu ra chưa tồn tại.
+
+```powershell
+$out = "results/scratch/tich-vo-huong-va-hoi-tu-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+python results/report_20261221/measure.py "$out"
+```
+
+Script ghi thông tin môi trường, chạy kiểm thử, đo hai bài và gọi `plot.py` cho từng thư mục con.
+
+- `dot/` chứa kết quả với 5, 10 và 20 triệu phần tử ở 1, 2, 4 và 8 luồng. Mỗi tiến trình gọi thử cả ba hàm trước khi đo.
+- `convergence/` chứa kết quả với `n = 100000`, `d = k = 16`, `max_iter = 300` và `tol = 1e-8`. Mỗi cách khởi tạo dùng bản tuần tự và bản `local` 4 luồng với lịch tĩnh.
+
+## Thuật toán và thiết kế song song
+
+[K-means tuần tự](src/kmeans_seq.cpp) và [K-means OpenMP](src/kmeans_omp.cpp) gán mỗi điểm cho tâm gần nhất theo bình phương khoảng cách Euclid. Nếu hai tâm cách đều, chương trình chọn tâm có chỉ số nhỏ hơn. Cụm rỗng giữ nguyên tâm cũ. Khi `tol >= 0`, chương trình dừng sớm nếu tổng bình phương độ dịch chuyển của các tâm nhỏ hơn `tol`.
+
+| Bước PCAM | K-means | Tích vô hướng |
+|---|---|---|
+| Phân hoạch | Chia theo điểm dữ liệu | Chia theo chỉ số phần tử |
+| Trao đổi | Cộng tổng tọa độ và số điểm của từng cụm | Cộng các tích vào tổng |
+| Gom nhóm | Với `local`, mỗi luồng tích lũy vào bảng riêng có đệm rồi gộp các bảng | Với `reduction`, mỗi luồng tích lũy tổng riêng |
+| Ánh xạ | Bước gán dùng `schedule(runtime)` với lịch tĩnh hoặc động. Các vòng cộng dồn dùng lịch tĩnh. | Hai bản OpenMP chia vòng lặp theo `schedule(static)` |
+
+[Chương trình K-means](src/main.cpp) hỗ trợ `--variant seq|atomic|critical|local|nosync`. `atomic` bảo vệ từng phép cộng, `critical` bảo vệ cả đoạn cập nhật cho một điểm, còn `local` hạn chế tranh chấp bằng các bảng riêng. `nosync` chỉ dùng để minh họa lỗi và không ghi CSV. [Chương trình tích vô hướng](src/dot_bench.cpp) đo cả ba hàm trong [dot_product.cpp](src/dot_product.cpp).
+
+[Hàm sinh dữ liệu](src/data_gen.cpp) tạo các cụm Gaussian trong RAM với `sigma = 1.0`. Chương trình hỗ trợ [Random và K-means++](src/init.cpp), gọi K-means++ với một luồng để giữ cùng tâm ban đầu khi thay đổi số luồng tính toán. [CSV mẫu 200 điểm hai chiều](data/sample/blobs_n200_d2_k4.csv) phục vụ kiểm tra nhập xuất. [Dữ liệu giả](data/sample/fake_benchmark/) chỉ dùng cho kiểm thử thống kê.
+
+## Môi trường thực nghiệm
+
+Thông số theo Bảng 4.1 của báo cáo và nhật ký từng đợt. Cả hai đợt đo dùng CMake Release, Ninja, `OMP_DYNAMIC=FALSE` và `seed = 42`. Dòng lệnh biên dịch có các cờ `-O3 -DNDEBUG -std=c++17 -Wall -Wextra -O3 -fopenmp`.
+
+| Thành phần | Hiệu năng K-means (19/12/2026) | Tích vô hướng và hội tụ K-means (21/12/2026) |
+|---|---|---|
+| CPU | Intel Core i5-1240P | AMD Ryzen 5 7520U |
+| Lõi vật lý / luồng logic | 12 / 16 | 4 / 8 |
+| RAM lắp đặt / khả dụng | 16 GiB / 15,69 GiB | 8 GiB / 7,24 GiB |
+| Hệ điều hành | Windows 11 Pro 64-bit, bản dựng 26200 | Windows 10 Pro 64-bit, bản dựng 19044 |
+| GCC / CMake | 15.2.0 / 4.2.0 | 16.2.0 / 4.4.4 |
+| Python / NumPy / pandas | 3.14.0 / 2.4.0 / 2.3.3 | 3.13.6 / 2.3.5 / 2.3.3 |
+| Matplotlib / scikit-learn | 3.10.8 / 1.9.1 | 3.10.0 / 1.8.0 |
+| SciPy / threadpoolctl | Nhật ký không ghi phiên bản | 1.16.3 / 3.6.0 |
+
+## Nguồn tham khảo và giấy phép thư viện
+
+- S. P. Lloyd (1982), [Least Squares Quantization in PCM](https://doi.org/10.1109/TIT.1982.1056489).
+- D. Arthur và S. Vassilvitskii (2007), *k-means++: The Advantages of Careful Seeding*, SODA, tr. 1027–1035.
+- I. Foster (1995), *Designing and Building Parallel Programs*, chương 2 về PCAM.
+- OpenMP Architecture Review Board (2021), [OpenMP API 5.2](https://www.openmp.org/spec-html/5.2/openmp.html).
+
+| Thư viện và liên kết đến điều khoản gốc | Giấy phép | Mục đích |
+|---|---|---|
+| [GNU libgomp](https://github.com/gcc-mirror/gcc/blob/master/libgomp/libgomp.h) | GPL-3.0-or-later với GCC Runtime Library Exception 3.1 | Thực thi OpenMP với GCC |
+| [NumPy](https://github.com/numpy/numpy/blob/main/LICENSE.txt), [pandas](https://github.com/pandas-dev/pandas/blob/main/LICENSE) | BSD-3-Clause | Xử lý mảng và tổng hợp CSV |
+| [Matplotlib](https://matplotlib.org/stable/project/license.html) | Matplotlib License | Vẽ biểu đồ |
+| [scikit-learn](https://github.com/scikit-learn/scikit-learn/blob/main/COPYING), [SciPy](https://github.com/scipy/scipy/blob/main/LICENSE.txt), [threadpoolctl](https://github.com/joblib/threadpoolctl/blob/master/LICENSE) | BSD-3-Clause | Đối chiếu K-means, ghép các tâm tương ứng và giới hạn số luồng trong kiểm thử |
