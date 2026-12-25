@@ -101,16 +101,124 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 <!-- ===================== Hậu ===================== -->
 
 ### 7
-- **Thời gian:** [TODO]
+- **Thời gian:** 2026-12-05.
 - **Người sử dụng:** Hậu
-- **Công cụ/mô hình:** [TODO]
-- **Mục đích:** [TODO]
-- **Prompt hoặc tóm tắt prompt:** [TODO]
-- **Kết quả:** [TODO]
-- **Phần đã sử dụng:** [TODO]
-- **Chỉnh sửa của nhóm:** [TODO]
-- **Kiểm chứng:** [TODO]
-- **Commit/issue liên quan:** [TODO]
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Tạo đồng hồ đo hiệu năng.
+- **Prompt hoặc tóm tắt prompt:** Viết Timer header-only dùng omp_get_wtime(), có start()/elapsed() trả giây; quy định hành vi trước start(), không I/O; kiểm tra sleep 100 ms.
+- **Kết quả:** Header Timer và bài kiểm tra.
+- **Phần đã sử dụng:** `include/timer.hpp`.
+- **Chỉnh sửa của nhóm:** elapsed() trước start() trả 0; start() đặt lại mốc; dùng trên cùng thread.
+- **Kiểm chứng:** Biên dịch và chạy kiểm tra MinGW/OpenMP thành công.
+- **Commit/issue liên quan:** Thêm bộ đo thời gian OpenMP.
+
+### 8
+- **Thời gian:** 2026-12-05.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Cài ba phiên bản tích vô hướng.
+- **Prompt hoặc tóm tắt prompt:** Viết dot_seq, dot_reduction, dot_atomic nhận vector; kiểm tra kích thước, vector rỗng trả 0; chỉ số ptrdiff_t; reduction static, atomic mỗi vòng; không đo thời gian/I/O.
+- **Kết quả:** Giao diện và triển khai ba hàm.
+- **Phần đã sử dụng:** `include/dot_product.hpp`, `src/dot_product.cpp`.
+- **Chỉnh sửa của nhóm:** Kiểm tra threads > 0; giữ atomic mỗi phần tử.
+- **Kiểm chứng:** Build C++17/OpenMP thành công; đối chiếu bằng test_dot (mục 4).
+- **Commit/issue liên quan:** Thêm tích vô hướng tuần tự, reduction và atomic.
+
+### 9
+- **Thời gian:** 2026-12-05.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Viết CLI benchmark tích vô hướng.
+- **Prompt hoặc tóm tắt prompt:** Viết dot_bench với --size, --threads, --run-id, --seed, --out; sinh bằng mt19937_64; khởi tạo ngoài đo, warm-up riêng; đo ba variant, ghi CSV và cảnh báo rel_error >1e-9.
+- **Kết quả:** CLI sinh dữ liệu, đo và ghi CSV.
+- **Phần đã sử dụng:** `src/dot_bench.cpp`.
+- **Chỉnh sửa của nhóm:** Khởi tạo tuần tự để dữ liệu không phụ thuộc số thread; seq ghi threads=1, result 17 chữ số.
+- **Kiểm chứng:** Chạy thử đúng 3 dòng/7 cột, sai số <1e-9; size=0 trả mã 1, lỗi mở file trả mã 2.
+- **Commit/issue liên quan:** Thêm chương trình benchmark tích vô hướng.
+
+### 10
+- **Thời gian:** 2026-12-05.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Ghi môi trường Windows.
+- **Prompt hoặc tóm tắt prompt:** Viết env_info.ps1 tương thích PowerShell 5.1: CIM, thông tin máy/công cụ, OMP_*, Git; UTF-8, đường dẫn Unicode; không ghi người dùng/IP, thiếu dữ liệu ghi không xác định.
+- **Kết quả:** Script metadata Windows.
+- **Phần đã sử dụng:** Bản PowerShell ban đầu, sau thay bằng Bash.
+- **Chỉnh sửa của nhóm:** Sửa lỗi encoding PowerShell 5.1; chỉ định UTF-8 bằng .NET.
+- **Kiểm chứng:** Chạy từ ngoài repo; kiểm tra CIM, UTF-8 và không lộ người dùng/IP.
+- **Commit/issue liên quan:** Thêm script môi trường Windows, sau chuyển sang Bash.
+
+### 11
+- **Thời gian:** 2026-12-13.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Ghi môi trường bằng MSYS2 Bash.
+- **Prompt hoặc tóm tắt prompt:** Viết env_info.sh chạy từ mọi thư mục, ghi thông tin máy/công cụ, OMP_* và Git; quote đường dẫn, không ghi người dùng/IP, không ghi đè metadata cũ.
+- **Kết quả:** Script Bash xuất metadata UTF-8.
+- **Phần đã sử dụng:** `scripts/env_info.sh`.
+- **Chỉnh sửa của nhóm:** Thêm --out theo batch, dùng PYTHON đã chọn và ghi phiên bản thư viện.
+- **Kiểm chứng:** Syntax đạt; chạy được với đường dẫn Unicode; file đã có trả mã 2, hash không đổi.
+- **Commit/issue liên quan:** Thêm và hoàn thiện script môi trường Bash.
+
+### 12
+- **Thời gian:** 2026-12-08.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Điều phối CLI K-means.
+- **Prompt hoặc tóm tắt prompt:** Viết main.cpp đọc CLI, kiểm tra tham số, sinh dữ liệu/tâm qua hàm chung, gọi một lần K-means và ghi CSV; main đo t_io/t_init/t_total; tol âm hợp lệ, nosync chỉ chẩn đoán; stub riêng không ghi số liệu thật.
+- **Kết quả:** CLI và stub kiểm tra tạm thời.
+- **Phần đã sử dụng:** `src/main.cpp`; stub được bỏ khi tích hợp bản thật.
+- **Chỉnh sửa của nhóm:** Xử lý Unicode; seq dùng 1 thread, static/chunk=0; ánh xạ schedule/chunk sang Config.
+- **Kiểm chứng:** Stub không ghi CSV; k>n hoặc seq nhiều thread báo lỗi; Quick chạy được sau tích hợp.
+- **Commit/issue liên quan:** Thêm CLI, bỏ stub và chuẩn hóa tham số bản tuần tự.
+
+### 13
+- **Thời gian:** 2026-12-13.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Kiểm thử K-means tuần tự.
+- **Prompt hoặc tóm tắt prompt:** Viết test_seq với tâm cố định và bốn ca tính tay: 1D, cụm rỗng, cách đều, 2D; CHECK thay assert, sai số 1e-12; in đạt/trượt và trả mã lỗi.
+- **Kết quả:** Bốn ca kiểm tra nhãn, tâm và inertia.
+- **Phần đã sử dụng:** `tests/test_seq.cpp`.
+- **Chỉnh sửa của nhóm:** Kiểm tra cả một vòng và tới hội tụ; giữ nguyên đáp án tính tay.
+- **Kiểm chứng:** Build -O3 -DNDEBUG; cả bốn ca đạt.
+- **Commit/issue liên quan:** Thêm kiểm thử bản tuần tự.
+
+### 14
+- **Thời gian:** 2026-12-13.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Tổng hợp và vẽ kết quả benchmark.
+- **Prompt hoặc tóm tắt prompt:** Viết plot.py dùng pandas/matplotlib Agg, input/output-dir; kiểm tra schema và dữ liệu; tính median/min-max/IQR, speedup/efficiency với baseline đúng; vẽ PNG 200 dpi/PDF, kèm CSV giả và phụ thuộc trong README.
+- **Kết quả:** Script tổng hợp, biểu đồ và dữ liệu kiểm tra công thức.
+- **Phần đã sử dụng:** `scripts/plot.py`, `data/sample/fake_benchmark/`.
+- **Chỉnh sửa của nhóm:** Gom một baseline dot; thêm cảnh báo phân tán, thời gian ngắn, sai số dot; kiểm tra staging/raw mà không ghi đè.
+- **Kiểm chứng:** CSV giả cho S=2, E=1; chấp nhận result âm; 3 test_plot đạt, kiểm tra ảnh và hash dữ liệu không đổi.
+- **Commit/issue liên quan:** Thêm plot, kiểm tra chất lượng và bài kiểm thử.
+
+### 15
+- **Thời gian:** 2026-12-13.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Tự động hóa benchmark.
+- **Prompt hoặc tóm tắt prompt:** Viết run_bench.sh --mode quick|full, --dry-run; Release/CTest/metadata, warm-up riêng, tối thiểu 5 lần, cùng seed, một baseline seq; tách batch, báo lệnh lỗi, gọi plot.py và không sửa CSV tay.
+- **Kết quả:** Pipeline build, test, đo và plot.
+- **Phần đã sử dụng:** `scripts/run_bench.sh` và hướng dẫn README.
+- **Chỉnh sửa của nhóm:** Dùng Ninja cho Unicode, hỗ trợ PYTHON, ghi seed/max_iter/tol và giữ staging/warm-up.
+- **Kiểm chứng:** Dry-run không tạo file; Quick đủ 70 dòng K-means, 25 dòng dot, mỗi nhóm 5 lần; CTest 3/3. Chỉ kết luận pilot: [báo cáo](docs/pilot_quick_20261213_230612.md).
+- **Commit/issue liên quan:** Thêm điều phối benchmark và hướng dẫn sử dụng.
+
+### 16
+- **Thời gian:** 2026-12-13.
+- **Người sử dụng:** Hậu
+- **Công cụ/mô hình:** OpenAI Codex.
+- **Mục đích:** Đối chiếu với scikit-learn.
+- **Prompt hoặc tóm tắt prompt:** Bổ sung tests/compare_sklearn.py để so K-means với thư viện ngoài bằng cùng dữ liệu và tâm đầu.
+- **Kết quả:** Python đối chiếu, runner C++ và target CMake.
+- **Phần đã sử dụng:** `tests/compare_sklearn.py`, `tests/sklearn_runner.cpp`.
+- **Chỉnh sửa của nhóm:** Lloyd, init cố định, n_init=1; ghép chỉ số cụm; không yêu cầu số vòng giống nhau; ca cụm rỗng/cách đều dùng native test.
+- **Kiểm chứng:** 52/52 đối chiếu đạt với seq/atomic/critical/local, 1/2/4/8 thread; scikit-learn 1.9.1, rtol=1e-9, atol=1e-12. Chạy riêng ngoài CTest.
+- **Commit/issue liên quan:** Thêm đối chiếu scikit-learn và runner.
 
 ## Tuyên bố
 
