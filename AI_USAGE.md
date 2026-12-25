@@ -40,7 +40,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - *Deadlock:* chỉ có một vùng `critical` có tên, không lồng khóa; mọi barrier (ngầm sau `omp for`/`single`) đều được tất cả luồng đi qua, không nằm trong nhánh điều kiện.
   - *Sai số:* tâm lệch so với bản tuần tự khoảng 10⁻¹³, do thứ tự cộng số thực khác nhau; dưới ngưỡng 10⁻⁹ của test.
   - *Rò rỉ tài nguyên:* chỉ dùng `std::vector` (RAII), không có `new`/`delete` hay `malloc` thủ công.
-- **Commit/issue liên quan:** commit `"feat(omp): kmeans_omp voi 4 variant ATOMIC/CRITICAL/LOCAL_REDUCE/NO_SYNC"` (thêm `src/kmeans_omp.cpp`) trên nhánh `b/kmeans-omp`, merge vào `main`.
+- **Commit/issue liên quan:** Thêm kmeans_omp.cpp với 4 variant đồng bộ: ATOMIC, CRITICAL, LOCAL_REDUCE (nhánh `b/kmeans-omp`, merge vào `main`).
 
 ### 3
 - **Thời gian:** 2026-12-05 – 2026-12-08
@@ -67,7 +67,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - Chạy với code thật của Hậu: **169/169 đạt**.
   - *Sai số:* so với `dot_seq` theo ngưỡng tương đối 10⁻¹² × Σ|aᵢbᵢ|; các ca có đáp án chính xác phải bằng tuyệt đối.
   - Test không tạo luồng hay cấp phát thủ công, nên không có nguy cơ deadlock hay rò rỉ.
-- **Commit/issue liên quan:** commit `"test(dot): thêm test_dot kiểm tra dot_reduction và dot_atomic so với dot_seq"` (thêm `tests/test_dot.cpp`).
+- **Commit/issue liên quan:** test(dot): thêm test_dot kiểm tra dot_reduction và dot_atomic so với dot_seq.
 
 ### 5
 - **Thời gian:** 2026-12-18
@@ -82,7 +82,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
   - 7 ca đầu vào sai (`X`/`init_centroids` null, `n < 0`, `k = 0`, `max_iter = 0`, `tol` NaN hoặc vô cực) đều ném đúng lỗi; `tol = -1` vẫn chạy bình thường.
   - Chạy lại `test_omp_vs_seq`: vẫn 661/661 đạt.
   - *Rò rỉ tài nguyên:* ngoại lệ được ném trước khi cấp phát, nên không rò rỉ.
-- **Commit/issue liên quan:** commit `"fix(omp): kiểm tra đầu vào trước khi cấp phát, ném invalid_argument giống kmeans_seq"` (sửa `src/kmeans_omp.cpp`).
+- **Commit/issue liên quan:** fix(omp): kiểm tra đầu vào trước khi cấp phát, ném invalid_argument giống kmeans_seq.
 
 <!-- ===================== Hiệp ===================== -->
 
@@ -330,7 +330,7 @@ AI không được dùng để tạo số liệu, biểu đồ, log thực nghi�
 - **Kết quả:** Pipeline build, test, đo và plot.
 - **Phần đã sử dụng:** `scripts/run_bench.sh` và hướng dẫn README.
 - **Chỉnh sửa của nhóm:** Dùng Ninja cho Unicode, hỗ trợ PYTHON, ghi seed/max_iter/tol và giữ staging/warm-up.
-- **Kiểm chứng:** Dry-run không tạo file; Quick đủ 70 dòng K-means, 25 dòng dot, mỗi nhóm 5 lần; CTest 3/3. Chỉ kết luận pilot: [báo cáo](docs/pilot_quick_20261213_230612.md).
+- **Kiểm chứng:** Dry-run không tạo file; Quick đủ 70 dòng K-means, 25 dòng dot, mỗi nhóm 5 lần; CTest 3/3. Chỉ kết luận pilot: [kết quả chạy thử](results/batch_20261213_230612_quick_476/analysis/summary.csv).
 - **Commit/issue liên quan:** Thêm điều phối benchmark và hướng dẫn sử dụng.
 
 ### 25
